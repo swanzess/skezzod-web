@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 import { TwoFactorPrompt } from "@/components/TwoFactorPrompt";
+import { AuthHero } from "@/components/AuthHero";
 
 export default function SignInPage() {
   const router = useRouter();
@@ -48,7 +49,9 @@ export default function SignInPage() {
   }
 
   return (
-    <div className="mx-auto flex min-h-[70vh] max-w-md flex-col justify-center px-5 py-16">
+    <div className="grid min-h-[70vh] md:min-h-[640px] md:grid-cols-2">
+      <AuthHero quote="Welcome back — your family's safety check is one tap away." />
+      <div className="mx-auto flex h-full w-full max-w-md flex-col justify-center px-5 py-16">
       <h1 className="font-display text-3xl font-bold text-accent">Welcome back</h1>
       <p className="mt-2 text-sm text-muted">Sign in to check a message or manage your family.</p>
 
@@ -109,6 +112,7 @@ export default function SignInPage() {
           Create a free account
         </Link>
       </p>
+      </div>
     </div>
   );
 }

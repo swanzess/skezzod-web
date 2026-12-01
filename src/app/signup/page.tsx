@@ -7,6 +7,7 @@ import { useAuth } from "@/context/AuthContext";
 import { billingService } from "@/lib/billing";
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 import { TwoFactorPrompt } from "@/components/TwoFactorPrompt";
+import { AuthHero } from "@/components/AuthHero";
 import { PlanId } from "@/lib/plans";
 
 function SignUpForm() {
@@ -61,7 +62,9 @@ function SignUpForm() {
   }
 
   return (
-    <div className="mx-auto flex min-h-[70vh] max-w-md flex-col justify-center px-5 py-16">
+    <div className="grid min-h-[70vh] md:min-h-[640px] md:grid-cols-2">
+      <AuthHero quote="Help the people you love spot a scam before it costs them anything." />
+      <div className="mx-auto flex h-full w-full max-w-md flex-col justify-center px-5 py-16">
       <h1 className="font-display text-3xl font-bold text-accent">Create your account</h1>
       <p className="mt-2 text-sm text-muted">
         {planParam === "free"
@@ -131,6 +134,7 @@ function SignUpForm() {
           Sign in
         </Link>
       </p>
+      </div>
     </div>
   );
 }
