@@ -16,7 +16,7 @@ const TABS: { id: Tab; label: string }[] = [
 ];
 
 const PHONE_RISK_STYLE: Record<LookupPhoneResponse["risk_level"], { bg: string; fg: string; label: string }> = {
-  high: { bg: "#FDECEC", fg: "#B42318", label: "High risk" },
+  high: { bg: "var(--danger-soft)", fg: "var(--danger)", label: "High risk" },
   medium: { bg: "#FFF4E5", fg: "#B45309", label: "Some risk" },
   low: { bg: "#EAF6EE", fg: "#1A7A4A", label: "Low risk" },
   unknown: { bg: "#F1F1F4", fg: "#51525C", label: "Not enough to go on" },
@@ -135,15 +135,15 @@ export default function CheckPage() {
 
   return (
     <div className="mx-auto max-w-2xl px-5 py-16">
-      <h1 className="font-display text-3xl font-bold text-nh-navy">Check it</h1>
-      <p className="mt-2 text-sm text-nh-charcoal/60">
+      <h1 className="font-display text-3xl font-bold text-accent">Check it</h1>
+      <p className="mt-2 text-sm text-muted">
         Paste a suspicious message, upload a photo or video, or look up a phone number. We&apos;ll tell you what we
         see.
       </p>
 
       {!loading && !user && (
-        <div className="mt-6 rounded-xl border border-nh-lavender bg-nh-lavender/20 p-4 text-sm text-nh-charcoal/80">
-          <Link href="/signup" className="font-bold text-nh-navy">
+        <div className="mt-6 rounded-xl border border-line bg-soft/20 p-4 text-sm text-ink/80">
+          <Link href="/signup" className="font-bold text-accent">
             Create a free account
           </Link>{" "}
           to run a check — free plan includes 5 a day, no credit card required.
@@ -156,7 +156,7 @@ export default function CheckPage() {
             key={t.id}
             onClick={() => setTab(t.id)}
             className={`rounded-full px-4 py-2 text-sm font-bold transition ${
-              tab === t.id ? "bg-nh-navy text-white" : "bg-nh-lavender/30 text-nh-charcoal/70 hover:bg-nh-lavender/50"
+              tab === t.id ? "bg-accent text-bg" : "bg-soft/30 text-ink/70 hover:bg-soft/50"
             }`}
           >
             {t.label}
@@ -173,19 +173,19 @@ export default function CheckPage() {
               value={content}
               onChange={(e) => setContent(e.target.value)}
               placeholder="Paste the text, email, or link here…"
-              className="rounded-xl border border-nh-lavender px-4 py-3 text-sm focus:border-nh-navy focus:outline-none"
+              className="rounded-xl border border-line px-4 py-3 text-sm focus:border-accent focus:outline-none"
             />
             <button
               type="submit"
               disabled={msgBusy || !user}
-              className="self-start rounded-full bg-nh-navy px-6 py-3 text-sm font-bold text-white transition hover:bg-nh-navy/90 disabled:opacity-50"
+              className="self-start rounded-full bg-accent px-6 py-3 text-sm font-bold text-bg transition hover:bg-accent/90 disabled:opacity-50"
             >
               {msgBusy ? "Checking…" : "Check it"}
             </button>
           </form>
 
           {msgError && (
-            <p className="mt-6 rounded-xl bg-red-50 p-4 text-sm font-semibold text-red-700">{msgError}</p>
+            <p className="mt-6 rounded-xl bg-danger-soft p-4 text-sm font-semibold text-danger">{msgError}</p>
           )}
 
           {result && (
@@ -206,14 +206,14 @@ export default function CheckPage() {
                   key={t}
                   onClick={() => setMediaType(t)}
                   className={`rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-wide transition ${
-                    mediaType === t ? "bg-nh-navy text-white" : "bg-nh-lavender/30 text-nh-charcoal/70"
+                    mediaType === t ? "bg-accent text-bg" : "bg-soft/30 text-ink/70"
                   }`}
                 >
                   {t}
                 </button>
               ))}
             </div>
-            <label className="flex flex-col gap-2 rounded-xl border border-dashed border-nh-lavender px-4 py-8 text-center text-sm text-nh-charcoal/60">
+            <label className="flex flex-col gap-2 rounded-xl border border-dashed border-line px-4 py-8 text-center text-sm text-muted">
               <input
                 ref={fileInputRef}
                 required
@@ -222,7 +222,7 @@ export default function CheckPage() {
                 onChange={(e) => setFileName(e.target.files?.[0]?.name ?? null)}
                 className="hidden"
               />
-              <span className="font-semibold text-nh-navy">
+              <span className="font-semibold text-accent">
                 {fileName ?? `Tap to choose a ${mediaType}`}
               </span>
               <span className="text-xs">We only use this file to run the check.</span>
@@ -230,14 +230,14 @@ export default function CheckPage() {
             <button
               type="submit"
               disabled={mediaBusy || !user || !fileName}
-              className="self-start rounded-full bg-nh-navy px-6 py-3 text-sm font-bold text-white transition hover:bg-nh-navy/90 disabled:opacity-50"
+              className="self-start rounded-full bg-accent px-6 py-3 text-sm font-bold text-bg transition hover:bg-accent/90 disabled:opacity-50"
             >
               {mediaBusy ? "Checking…" : "Check it"}
             </button>
           </form>
 
           {mediaError && (
-            <p className="mt-6 rounded-xl bg-red-50 p-4 text-sm font-semibold text-red-700">{mediaError}</p>
+            <p className="mt-6 rounded-xl bg-danger-soft p-4 text-sm font-semibold text-danger">{mediaError}</p>
           )}
         </>
       )}
@@ -251,23 +251,23 @@ export default function CheckPage() {
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="e.g. (555) 123-4567"
-              className="rounded-xl border border-nh-lavender px-4 py-3 text-sm focus:border-nh-navy focus:outline-none"
+              className="rounded-xl border border-line px-4 py-3 text-sm focus:border-accent focus:outline-none"
             />
             <button
               type="submit"
               disabled={phoneBusy || !user}
-              className="self-start rounded-full bg-nh-navy px-6 py-3 text-sm font-bold text-white transition hover:bg-nh-navy/90 disabled:opacity-50"
+              className="self-start rounded-full bg-accent px-6 py-3 text-sm font-bold text-bg transition hover:bg-accent/90 disabled:opacity-50"
             >
               {phoneBusy ? "Checking…" : "Check it"}
             </button>
           </form>
 
           {phoneError && (
-            <p className="mt-6 rounded-xl bg-red-50 p-4 text-sm font-semibold text-red-700">{phoneError}</p>
+            <p className="mt-6 rounded-xl bg-danger-soft p-4 text-sm font-semibold text-danger">{phoneError}</p>
           )}
 
           {phoneResult && (
-            <div className="mt-8 rounded-2xl border border-nh-lavender/70 bg-white p-6">
+            <div className="mt-8 rounded-2xl border border-line/70 bg-surface p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <span
                   className="rounded-full px-4 py-1.5 text-sm font-bold"
@@ -278,14 +278,14 @@ export default function CheckPage() {
                 >
                   {PHONE_RISK_STYLE[phoneResult.risk_level].label}
                 </span>
-                <span className="text-sm font-semibold text-nh-charcoal/50">{phoneResult.phone_number}</span>
+                <span className="text-sm font-semibold text-muted">{phoneResult.phone_number}</span>
               </div>
-              <p className="mt-4 text-sm text-nh-charcoal/75">
+              <p className="mt-4 text-sm text-ink/75">
                 Reported {phoneResult.report_count_30d.toLocaleString()} time
                 {phoneResult.report_count_30d === 1 ? "" : "s"} in the last 30 days.
               </p>
               {phoneResult.common_label && (
-                <p className="mt-2 text-sm font-semibold text-nh-charcoal">
+                <p className="mt-2 text-sm font-semibold text-ink">
                   Commonly reported as: {phoneResult.common_label}
                 </p>
               )}

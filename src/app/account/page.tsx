@@ -25,8 +25,8 @@ function AutoProtectToggle({
   return (
     <div className="flex items-start justify-between gap-4 py-3">
       <div>
-        <p className="text-sm font-semibold text-nh-charcoal">{label}</p>
-        <p className="mt-0.5 text-xs text-nh-charcoal/60">{description}</p>
+        <p className="text-sm font-semibold text-ink">{label}</p>
+        <p className="mt-0.5 text-xs text-muted">{description}</p>
       </div>
       <button
         type="button"
@@ -36,11 +36,11 @@ function AutoProtectToggle({
         disabled={disabled}
         onClick={onToggle}
         className={`relative h-7 w-12 shrink-0 rounded-full transition disabled:opacity-50 ${
-          checked ? "bg-nh-navy" : "bg-nh-lavender"
+          checked ? "bg-accent" : "bg-line"
         }`}
       >
         <span
-          className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition ${
+          className={`absolute top-1 h-5 w-5 rounded-full bg-surface shadow transition ${
             checked ? "left-6" : "left-1"
           }`}
         />
@@ -62,7 +62,7 @@ export default function AccountPage() {
   }, [loading, user, router]);
 
   if (loading || !user) {
-    return <div className="mx-auto max-w-xl px-5 py-16 text-sm text-nh-charcoal/50">Loading…</div>;
+    return <div className="mx-auto max-w-xl px-5 py-16 text-sm text-muted">Loading…</div>;
   }
 
   const plan = PLANS[user.plan];
@@ -105,34 +105,34 @@ export default function AccountPage() {
 
   return (
     <div className="mx-auto max-w-xl px-5 py-16">
-      <h1 className="font-display text-3xl font-bold text-nh-navy">Account</h1>
+      <h1 className="font-display text-3xl font-bold text-accent">Account</h1>
 
-      <div className="mt-8 rounded-2xl border border-nh-lavender/70 p-6">
-        <p className="text-xs font-bold uppercase tracking-wide text-nh-charcoal/50">Signed in as</p>
-        <p className="mt-1 font-semibold text-nh-charcoal">{user.name}</p>
-        <p className="text-sm text-nh-charcoal/60">{user.email}</p>
+      <div className="mt-8 rounded-2xl border border-line/70 p-6">
+        <p className="text-xs font-bold uppercase tracking-wide text-muted">Signed in as</p>
+        <p className="mt-1 font-semibold text-ink">{user.name}</p>
+        <p className="text-sm text-muted">{user.email}</p>
       </div>
 
-      <div className="mt-6 rounded-2xl border border-nh-lavender/70 p-6">
-        <p className="text-xs font-bold uppercase tracking-wide text-nh-charcoal/50">Plan</p>
-        <p className="mt-1 font-display text-xl font-bold text-nh-navy">{plan.name}</p>
-        <p className="text-sm text-nh-charcoal/60">{plan.tagline}</p>
+      <div className="mt-6 rounded-2xl border border-line/70 p-6">
+        <p className="text-xs font-bold uppercase tracking-wide text-muted">Plan</p>
+        <p className="mt-1 font-display text-xl font-bold text-accent">{plan.name}</p>
+        <p className="text-sm text-muted">{plan.tagline}</p>
 
-        {error && <p className="mt-4 text-sm font-semibold text-red-600">{error}</p>}
+        {error && <p className="mt-4 text-sm font-semibold text-danger">{error}</p>}
 
         <div className="mt-5 flex flex-wrap gap-3">
           {isPaid(user.plan) ? (
             <button
               onClick={handlePortal}
               disabled={busy === "portal"}
-              className="rounded-full bg-nh-navy px-5 py-2.5 text-sm font-bold text-white transition hover:bg-nh-navy/90 disabled:opacity-60"
+              className="rounded-full bg-accent px-5 py-2.5 text-sm font-bold text-bg transition hover:bg-accent/90 disabled:opacity-60"
             >
               {busy === "portal" ? "Opening…" : "Manage billing"}
             </button>
           ) : (
             <a
               href="/pricing"
-              className="rounded-full bg-nh-navy px-5 py-2.5 text-sm font-bold text-white transition hover:bg-nh-navy/90"
+              className="rounded-full bg-accent px-5 py-2.5 text-sm font-bold text-bg transition hover:bg-accent/90"
             >
               Upgrade plan
             </a>
@@ -140,17 +140,17 @@ export default function AccountPage() {
         </div>
       </div>
 
-      <div className="mt-6 rounded-2xl border border-nh-lavender/70 p-6">
-        <p className="text-xs font-bold uppercase tracking-wide text-nh-charcoal/50">Auto-protect</p>
-        <p className="mt-1 text-sm text-nh-charcoal/60">
+      <div className="mt-6 rounded-2xl border border-line/70 p-6">
+        <p className="text-xs font-bold uppercase tracking-wide text-muted">Auto-protect</p>
+        <p className="mt-1 text-sm text-muted">
           Let Nerinest automatically scan what comes in, without you having to check it yourself.
         </p>
 
         {autoProtectError && (
-          <p className="mt-3 text-sm font-semibold text-red-600">{autoProtectError}</p>
+          <p className="mt-3 text-sm font-semibold text-danger">{autoProtectError}</p>
         )}
 
-        <div className="mt-3 divide-y divide-nh-lavender/50">
+        <div className="mt-3 divide-y divide-line/50">
           <AutoProtectToggle
             label="Scan messages automatically"
             description="Texts and emails are checked for scams as they arrive."
@@ -168,8 +168,8 @@ export default function AccountPage() {
         </div>
       </div>
 
-      <div className="mt-6 rounded-2xl border border-nh-lavender/70 p-6">
-        <p className="text-xs font-bold uppercase tracking-wide text-nh-charcoal/50">Two-factor authentication</p>
+      <div className="mt-6 rounded-2xl border border-line/70 p-6">
+        <p className="text-xs font-bold uppercase tracking-wide text-muted">Two-factor authentication</p>
         <div className="mt-3">
           <TwoFactorSettings enabled={user.totpEnabled} onChanged={() => void refreshProfile()} />
         </div>
@@ -177,15 +177,15 @@ export default function AccountPage() {
 
       <Link
         href="/protection"
-        className="mt-6 block rounded-2xl border border-nh-lavender/70 p-6 transition hover:border-nh-navy"
+        className="mt-6 block rounded-2xl border border-line/70 p-6 transition hover:border-accent"
       >
-        <p className="font-display text-lg font-bold text-nh-navy">Protection overview →</p>
-        <p className="mt-1 text-sm text-nh-charcoal/60">Dark web monitoring and what&apos;s coming next.</p>
+        <p className="font-display text-lg font-bold text-accent">Protection overview →</p>
+        <p className="mt-1 text-sm text-muted">Dark web monitoring and what&apos;s coming next.</p>
       </Link>
 
       <button
         onClick={handleSignOut}
-        className="mt-8 text-sm font-semibold text-nh-charcoal/60 hover:text-nh-navy"
+        className="mt-8 text-sm font-semibold text-muted hover:text-accent"
       >
         Sign out
       </button>
