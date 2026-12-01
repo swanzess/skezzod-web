@@ -22,17 +22,18 @@ const PHONE_RISK_STYLE: Record<LookupPhoneResponse["risk_level"], { bg: string; 
   unknown: { bg: "#F1F1F4", fg: "#51525C", label: "Not enough to go on" },
 };
 
-/** Reads a File as base64 (no `data:...;base64,` prefix). */
-function fileToBase64(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const result = reader.result as string;
-      resolve(result.slice(result.indexOf(",") + 1));
-    };
-    reader.onerror = () => reject(new Error("Could not read that file."));
-    reader.readAsDataURL(file);
-  });
+/**
+ * Computes a SHA-256 hex digest of a File's bytes entirely in the browser.
+ * The file itself is never uploaded — the backend's decode/media stub takes
+ * a stable content reference (media_ref), not raw bytes, so this hash is
+ * what gets sent.
+ */
+async function fileToContentRef(file: File): Promise<string> {
+  const buf = await file.arrayBuffer();
+  const digest = await crypto.subtle.digest("SHA-256", buf);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
 }
 
 function saveMediaVerdict(payload: unknown) {
@@ -94,12 +95,10 @@ export default function CheckPage() {
     setMediaBusy(true);
     setMediaError(null);
     try {
-      const media_base64 = await fileToBase64(file);
+      const media_ref = await fileToContentRef(file);
       const res = await api.decodeMedia({
         media_type: mediaType,
-        media_base64,
-        filename: file.name,
-        mime_type: file.type,
+        media_ref,
       });
       saveMediaVerdict(res);
       router.push("/check/deepfake-verdict");

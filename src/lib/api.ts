@@ -68,16 +68,15 @@ export type MediaVerdict = "LIKELY_ALTERED" | "LIKELY_AUTHENTIC" | "INCONCLUSIVE
 export interface DecodeMediaRequest {
   media_type: MediaType;
   /**
-   * Base64-encoded file bytes (no data: URL prefix). NOTE: the gap-closing
-   * contract only specifies `{media_type, ...}` for this endpoint — the
-   * exact file-transfer field isn't nailed down yet on skezzod-api's side
-   * (checked: feature/gap-closing-endpoints over there has no commits yet).
-   * This is the assumption this client makes; confirm the field name with
-   * that endpoint once it's implemented.
+   * A stable reference to the media being checked — never raw file bytes.
+   * The server (skezzod-api's DecodeMediaRequest, app/core/models.py) hashes
+   * (media_type, media_ref) into a deterministic-but-varied placeholder
+   * verdict, so this just needs to be a stable client-generated content hash
+   * (8–4096 chars). We compute a SHA-256 hex digest of the file in the
+   * browser via the Web Crypto API and send that — the file itself never
+   * leaves the device.
    */
-  media_base64: string;
-  filename?: string;
-  mime_type?: string;
+  media_ref: string;
 }
 
 export interface DecodeMediaResponse {
