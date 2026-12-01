@@ -9,34 +9,47 @@
 @import "@fontsource/pacifico/400.css";
 
 :root {
-  /* Nerinest brand palette */
-  --nh-navy: #0f3b66;
-  --nh-blue: #4f8cc9;
-  --nh-teal: #3fb7b3;
-  --nh-purple: #a78bd6;
-  --nh-pink: #ff6bba;
-  --nh-gold: #ffb740;
-  --nh-cream: #f4efe9;
-  --nh-lavender: #dbdeeb;
-  --nh-charcoal: #2d2d2d;
+  /* Nerinest design tokens — flat teal system (light, default) */
+  --bg: #f3f6f8;
+  --surface: #ffffff;
+  --ink: #142b38;
+  --muted: #586b77;
+  --line: #e0e7eb;
+  --accent: #087c70;
+  --soft: #e4f5ef;
+  --danger: #a72d38;
 
-  --background: #ffffff;
-  --foreground: var(--nh-charcoal);
+  /* Derived tint for danger/alert backgrounds — not one of the core 8
+     tokens, but follows the same accent/soft pairing pattern so error and
+     flagged-content banners stay on-system in both color schemes. */
+  --danger-soft: #fbe4e6;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101d26;
+    --surface: #192b36;
+    --ink: #edf5f7;
+    --muted: #b2c3cc;
+    --line: #344955;
+    --accent: #64d9bd;
+    --soft: #203e3c;
+    --danger: #ff9a9f;
+
+    --danger-soft: #3a2228;
+  }
 }
 
 @theme inline {
-  --color-nh-navy: var(--nh-navy);
-  --color-nh-blue: var(--nh-blue);
-  --color-nh-teal: var(--nh-teal);
-  --color-nh-purple: var(--nh-purple);
-  --color-nh-pink: var(--nh-pink);
-  --color-nh-gold: var(--nh-gold);
-  --color-nh-cream: var(--nh-cream);
-  --color-nh-lavender: var(--nh-lavender);
-  --color-nh-charcoal: var(--nh-charcoal);
-
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-soft: var(--soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
 
   --font-display: "Playfair Display", Georgia, serif;
   --font-sans: "Montserrat", ui-sans-serif, system-ui, sans-serif;
@@ -44,32 +57,7 @@
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--bg);
+  color: var(--ink);
   font-family: var(--font-sans);
-}
-
-.nh-gradient-text {
-  background: linear-gradient(
-    90deg,
-    var(--nh-teal) 0%,
-    var(--nh-blue) 24%,
-    var(--nh-purple) 50%,
-    var(--nh-pink) 75%,
-    var(--nh-gold) 100%
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.nh-gradient-bg {
-  background: linear-gradient(
-    90deg,
-    var(--nh-teal) 0%,
-    var(--nh-blue) 24%,
-    var(--nh-purple) 50%,
-    var(--nh-pink) 75%,
-    var(--nh-gold) 100%
-  );
 }

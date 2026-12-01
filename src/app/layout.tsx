@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className="h-full antialiased">
-      <body className="min-h-full flex flex-col font-sans text-nh-charcoal bg-white">
+      <body className="min-h-full flex flex-col font-sans text-ink bg-bg">
         <AuthProvider>
           <Navbar />
           <main className="flex-1">{children}</main>
