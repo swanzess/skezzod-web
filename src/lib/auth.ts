@@ -18,6 +18,8 @@ export interface SkezzodUser {
   guardScore: number;
   joinedAt: string;
   totpEnabled: boolean;
+  autoProtectMessages: boolean;
+  autoProtectMedia: boolean;
 }
 
 function friendlyError(msg: string): string {
@@ -110,6 +112,8 @@ export const authService = {
         guardScore: d.guard_score ?? 50,
         joinedAt: d.joined_at ?? new Date().toISOString(),
         totpEnabled: Boolean(d.totp_enabled),
+        autoProtectMessages: Boolean(d.auto_protect_messages),
+        autoProtectMedia: Boolean(d.auto_protect_media),
       };
     } else {
       try {
@@ -171,6 +175,8 @@ export const authService = {
           guardScore: d.guard_score ?? 50,
           joinedAt: d.joined_at ?? new Date().toISOString(),
           totpEnabled: Boolean(d.totp_enabled),
+          autoProtectMessages: Boolean(d.auto_protect_messages),
+          autoProtectMedia: Boolean(d.auto_protect_media),
         };
       } else {
         user = await authService.getProfile(fb.idToken as string);
@@ -202,6 +208,35 @@ export const authService = {
       guardScore: d.guard_score ?? 50,
       joinedAt: d.joined_at ?? new Date().toISOString(),
       totpEnabled: Boolean(d.totp_enabled),
+      autoProtectMessages: Boolean(d.auto_protect_messages),
+      autoProtectMedia: Boolean(d.auto_protect_media),
+    };
+  },
+
+  /** Auto-protect toggles (account page) — PATCH only the fields that
+   *  changed; the API echoes back the full updated profile. */
+  async updateProfile(
+    token: string,
+    patch: { auto_protect_messages?: boolean; auto_protect_media?: boolean },
+  ): Promise<SkezzodUser> {
+    const res = await fetch(`${API}/api/v1/auth/profile`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify(patch),
+    });
+    if (res.status === 401 || res.status === 403) throw new Error("Session expired. Please sign in again.");
+    if (!res.ok) throw new Error("Could not save that setting. Please try again.");
+    const d = await res.json();
+    return {
+      id: d.id,
+      name: d.name,
+      email: d.email,
+      plan: d.plan ?? "free",
+      guardScore: d.guard_score ?? 50,
+      joinedAt: d.joined_at ?? new Date().toISOString(),
+      totpEnabled: Boolean(d.totp_enabled),
+      autoProtectMessages: Boolean(d.auto_protect_messages),
+      autoProtectMedia: Boolean(d.auto_protect_media),
     };
   },
 

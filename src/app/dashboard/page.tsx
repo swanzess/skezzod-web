@@ -69,11 +69,22 @@ export default function DashboardPage() {
           </p>
           <p className="mt-1 text-sm text-nh-charcoal/60">{stats?.community_note ?? "based on community reports"}</p>
         </div>
+
+        <Link
+          href="/protection"
+          className="rounded-2xl border border-nh-lavender/70 p-6 transition hover:border-nh-navy"
+        >
+          <p className="font-display text-xl font-bold text-nh-navy">Protection</p>
+          <p className="mt-2 text-sm text-nh-charcoal/60">Dark web monitoring, plus what&apos;s coming next.</p>
+        </Link>
       </div>
 
-      <div className="mt-10">
+      <div className="mt-10 flex flex-wrap gap-6">
         <Link href="/account" className="text-sm font-semibold text-nh-navy">
           Manage account & billing →
+        </Link>
+        <Link href="/code-word-check" className="text-sm font-semibold text-nh-navy">
+          Family code word check →
         </Link>
       </div>
     </div>
