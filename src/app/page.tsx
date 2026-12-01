@@ -1,7 +1,7 @@
 import Link from "next/link";
+import Image from "next/image";
 import { PLAN_LIST } from "@/lib/plans";
 import { PricingCard } from "@/components/PricingCard";
-import { ShieldBadge } from "@/components/Logo";
 import { IconSearch, IconPeople, IconBrain, IconChart } from "@/components/icons";
 
 const FEATURES = [
@@ -31,28 +31,42 @@ export default function HomePage() {
   return (
     <div>
       {/* Hero */}
-      <section className="bg-accent">
-        <div className="mx-auto flex max-w-5xl flex-col items-center px-5 pb-20 pt-20 text-center sm:pt-28">
-          <ShieldBadge size={96} />
-          <h1 className="mt-8 max-w-3xl font-display text-4xl font-bold text-bg sm:text-5xl">
-            Protect yourself and your family from scams
-          </h1>
-          <p className="mt-5 max-w-xl text-lg text-bg/70">
-            Check any suspicious text, link, or call instantly. Free to start — no credit card required.
-          </p>
-          <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-            <Link
-              href="/signup"
-              className="rounded-full bg-surface px-7 py-3.5 text-sm font-bold text-accent transition hover:bg-soft"
-            >
-              Get protected — it&apos;s free
-            </Link>
-            <Link
-              href="/check"
-              className="rounded-full border border-bg/30 px-7 py-3.5 text-sm font-bold text-bg transition hover:bg-bg/10"
-            >
-              Try a check
-            </Link>
+      <section className="relative isolate overflow-hidden bg-[#052e34]">
+        <Image
+          src="/brand/family-hero.jpg"
+          alt="Multigenerational family together, surrounded by a symbolic protective shield"
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-[78%_center] sm:object-right"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#052e34] via-[#052e34]/85 to-transparent sm:bg-gradient-to-r sm:from-[#03282e]/95 sm:via-[#03282e]/55 sm:to-transparent" />
+
+        <div className="relative mx-auto flex min-h-[560px] max-w-6xl items-end px-5 pb-10 pt-[46vw] sm:min-h-[640px] sm:items-center sm:pb-16 sm:pt-20">
+          <div className="max-w-md">
+            <span className="text-xs font-bold tracking-[0.2em] text-[#a9efda]">
+              PAUSE. CHECK. PROTECT.
+            </span>
+            <h1 className="mt-4 font-display text-4xl font-bold leading-[1.05] tracking-tight text-white sm:text-5xl">
+              Protect yourself and your family from scams
+            </h1>
+            <p className="mt-5 text-lg text-[#d2e8e6]">
+              Check any suspicious text, link, or call instantly. Free to start — no credit card required.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link
+                href="/signup"
+                className="rounded-full bg-[#b9f4df] px-7 py-3.5 text-sm font-bold text-[#073b37] transition hover:bg-[#a3ecd1]"
+              >
+                Get protected — it&apos;s free
+              </Link>
+              <Link
+                href="/check"
+                className="rounded-full border border-[#a8d7d2] px-7 py-3.5 text-sm font-bold text-white transition hover:bg-white/10"
+              >
+                Try a check
+              </Link>
+            </div>
           </div>
         </div>
       </section>
