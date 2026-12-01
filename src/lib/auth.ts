@@ -163,7 +163,7 @@ export const authService = {
       const res = await fetch(`${API}/api/v1/auth/register`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${fb.idToken}` },
-        body: JSON.stringify({ display_name: fb.displayName || fb.email || "Nerinest User", plan: "free" }),
+        body: JSON.stringify({ display_name: fb.displayName || fb.email || "NeriNest User", plan: "free" }),
       });
       if (res.ok) {
         const d = await res.json();

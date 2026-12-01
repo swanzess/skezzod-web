@@ -143,7 +143,7 @@ export default function AccountPage() {
       <div className="mt-6 rounded-2xl border border-line/70 p-6">
         <p className="text-xs font-bold uppercase tracking-wide text-muted">Auto-protect</p>
         <p className="mt-1 text-sm text-muted">
-          Let Nerinest automatically scan what comes in, without you having to check it yourself.
+          Let NeriNest automatically scan what comes in, without you having to check it yourself.
         </p>
 
         {autoProtectError && (

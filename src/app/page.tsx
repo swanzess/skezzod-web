@@ -1,7 +1,7 @@
 import Link from "next/link";
-import Image from "next/image";
 import { PLAN_LIST } from "@/lib/plans";
 import { PricingCard } from "@/components/PricingCard";
+import { ShieldBadge } from "@/components/Logo";
 import { IconSearch, IconPeople, IconBrain, IconChart } from "@/components/icons";
 
 const FEATURES = [
@@ -33,14 +33,7 @@ export default function HomePage() {
       {/* Hero */}
       <section className="bg-accent">
         <div className="mx-auto flex max-w-5xl flex-col items-center px-5 pb-20 pt-20 text-center sm:pt-28">
-          <Image
-            src="/brand/wordmark-white.png"
-            alt="Nerinest"
-            width={420}
-            height={115}
-            priority
-            className="h-[70px] w-auto sm:h-[90px]"
-          />
+          <ShieldBadge size={96} />
           <h1 className="mt-8 max-w-3xl font-display text-4xl font-bold text-bg sm:text-5xl">
             Protect yourself and your family from scams
           </h1>
@@ -118,7 +111,7 @@ export default function HomePage() {
             Scams move fast. So should you.
           </h2>
           <p className="mt-4 text-ink/70">
-            Join Nerinest today — free forever on the basics, upgrade when you need more.
+            Join NeriNest today — free forever on the basics, upgrade when you need more.
           </p>
           <Link
             href="/signup"
