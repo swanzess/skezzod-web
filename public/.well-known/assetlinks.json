@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.nerihaven.app",
+      "sha256_cert_fingerprints": ["FA:E0:20:71:9A:21:7A:6A:11:C3:13:A3:11:FB:92:32:DF:48:80:55:A7:F0:E6:9D:55:67:B9:5A:56:0C:18:D9"]
+    }
+  }
+]

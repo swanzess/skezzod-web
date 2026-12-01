@@ -33,13 +33,19 @@ on:
   push:
     branches:
       - main
+  pull_request:
+    branches:
+      - main
   workflow_dispatch: {}
 
 permissions:
   contents: read
+  pull-requests: write
+  checks: write
 
 jobs:
   deploy:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -73,3 +79,47 @@ jobs:
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SKEZZOD_PROD }}
           projectId: skezzod-prod
           channelId: live
+
+  # PR preview — same build, deployed to an auto-expiring Firebase Hosting
+  # preview channel instead of `live`. Reuses the same service-account
+  # secret as the job above (that account only holds
+  # roles/firebasehosting.admin, so it's safe to reuse for a non-prod
+  # channel too). Omitting `channelId` here is intentional: for a
+  # `pull_request` event, action-hosting-deploy@v0 defaults to a preview
+  # channel named after the PR and comments the preview URL on the PR
+  # automatically — never touching the `live` channel that production
+  # traffic is served from.
+  preview:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build static export
+        run: npm run build
+        env:
+          NEXT_PUBLIC_API_URL: ${{ secrets.NEXT_PUBLIC_API_URL }}
+          NEXT_PUBLIC_FIREBASE_API_KEY: ${{ secrets.NEXT_PUBLIC_FIREBASE_API_KEY }}
+          NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${{ secrets.NEXT_PUBLIC_FIREBASE_PROJECT_ID }}
+          NEXT_PUBLIC_STRIPE_PRICE_PERSONAL: ${{ secrets.NEXT_PUBLIC_STRIPE_PRICE_PERSONAL }}
+          NEXT_PUBLIC_STRIPE_PRICE_FAMILY: ${{ secrets.NEXT_PUBLIC_STRIPE_PRICE_FAMILY }}
+          NEXT_PUBLIC_STRIPE_PRICE_FAMILYPLUS: ${{ secrets.NEXT_PUBLIC_STRIPE_PRICE_FAMILYPLUS }}
+          NEXT_PUBLIC_SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL }}
+          NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${{ secrets.NEXT_PUBLIC_GOOGLE_CLIENT_ID }}
+
+      - name: Deploy preview channel to Firebase Hosting
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SKEZZOD_PROD }}
+          projectId: skezzod-prod

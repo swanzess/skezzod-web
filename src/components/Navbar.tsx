@@ -15,7 +15,7 @@ export function Navbar() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-nh-lavender/60 bg-white/90 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-line/60 bg-surface/90 backdrop-blur">
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
         <Logo height={28} />
 
@@ -24,7 +24,7 @@ export function Navbar() {
             <Link
               key={l.href}
               href={l.href}
-              className="text-sm font-semibold text-nh-charcoal/80 transition hover:text-nh-navy"
+              className="text-sm font-semibold text-ink/80 transition hover:text-accent"
             >
               {l.label}
             </Link>
@@ -35,7 +35,7 @@ export function Navbar() {
           {!loading && user ? (
             <Link
               href="/dashboard"
-              className="rounded-full bg-nh-navy px-5 py-2 text-sm font-bold text-white transition hover:bg-nh-navy/90"
+              className="rounded-full bg-accent px-5 py-2 text-sm font-bold text-bg transition hover:bg-accent/90"
             >
               Dashboard
             </Link>
@@ -43,13 +43,13 @@ export function Navbar() {
             <>
               <Link
                 href="/signin"
-                className="text-sm font-semibold text-nh-charcoal/80 transition hover:text-nh-navy"
+                className="text-sm font-semibold text-ink/80 transition hover:text-accent"
               >
                 Sign in
               </Link>
               <Link
                 href="/signup"
-                className="rounded-full bg-nh-navy px-5 py-2 text-sm font-bold text-white transition hover:bg-nh-navy/90"
+                className="rounded-full bg-accent px-5 py-2 text-sm font-bold text-bg transition hover:bg-accent/90"
               >
                 Get protected
               </Link>
@@ -62,14 +62,14 @@ export function Navbar() {
           aria-label="Toggle menu"
           onClick={() => setOpen((v) => !v)}
         >
-          <span className="h-0.5 w-6 bg-nh-navy" />
-          <span className="h-0.5 w-6 bg-nh-navy" />
-          <span className="h-0.5 w-6 bg-nh-navy" />
+          <span className="h-0.5 w-6 bg-accent" />
+          <span className="h-0.5 w-6 bg-accent" />
+          <span className="h-0.5 w-6 bg-accent" />
         </button>
       </nav>
 
       {open && (
-        <div className="flex flex-col gap-1 border-t border-nh-lavender/60 bg-white px-5 py-4 md:hidden">
+        <div className="flex flex-col gap-1 border-t border-line/60 bg-surface px-5 py-4 md:hidden">
           {LINKS.map((l) => (
             <Link key={l.href} href={l.href} className="py-2 text-sm font-semibold" onClick={() => setOpen(false)}>
               {l.label}
@@ -79,7 +79,7 @@ export function Navbar() {
             {!loading && user ? (
               <Link
                 href="/dashboard"
-                className="rounded-full bg-nh-navy px-5 py-2.5 text-center text-sm font-bold text-white"
+                className="rounded-full bg-accent px-5 py-2.5 text-center text-sm font-bold text-bg"
               >
                 Dashboard
               </Link>
@@ -90,7 +90,7 @@ export function Navbar() {
                 </Link>
                 <Link
                   href="/signup"
-                  className="rounded-full bg-nh-navy px-5 py-2.5 text-center text-sm font-bold text-white"
+                  className="rounded-full bg-accent px-5 py-2.5 text-center text-sm font-bold text-bg"
                 >
                   Get protected
                 </Link>

@@ -97,13 +97,13 @@ export function TwoFactorSettings({
   if (enabled && step === "idle") {
     return (
       <div>
-        <p className="text-sm text-nh-charcoal/70">
-          Two-factor authentication is <span className="font-semibold text-nh-navy">on</span>. You&apos;ll be
+        <p className="text-sm text-muted">
+          Two-factor authentication is <span className="font-semibold text-accent">on</span>. You&apos;ll be
           asked for a code from your authenticator app each time you sign in.
         </p>
         <button
           onClick={() => setStep("disable")}
-          className="mt-4 rounded-full border border-nh-lavender px-5 py-2.5 text-sm font-bold text-nh-charcoal transition hover:border-nh-navy"
+          className="mt-4 rounded-full border border-line px-5 py-2.5 text-sm font-bold text-ink transition hover:border-accent"
         >
           Turn off 2FA
         </button>
@@ -114,7 +114,7 @@ export function TwoFactorSettings({
   if (step === "disable") {
     return (
       <form onSubmit={confirmDisable} className="flex flex-col gap-3">
-        <p className="text-sm text-nh-charcoal/70">
+        <p className="text-sm text-muted">
           Enter a code from your authenticator app (or a backup code) to turn 2FA off.
         </p>
         <input
@@ -124,18 +124,18 @@ export function TwoFactorSettings({
           value={code}
           onChange={(e) => setCode(e.target.value)}
           placeholder="000000"
-          className="rounded-xl border border-nh-lavender px-4 py-2.5 text-center tracking-[0.3em] focus:border-nh-navy focus:outline-none"
+          className="rounded-xl border border-line px-4 py-2.5 text-center tracking-[0.3em] focus:border-accent focus:outline-none"
         />
-        {error && <p className="text-sm font-semibold text-red-600">{error}</p>}
+        {error && <p className="text-sm font-semibold text-danger">{error}</p>}
         <div className="flex gap-3">
           <button
             type="submit"
             disabled={busy}
-            className="rounded-full bg-nh-navy px-5 py-2.5 text-sm font-bold text-white transition hover:bg-nh-navy/90 disabled:opacity-60"
+            className="rounded-full bg-accent px-5 py-2.5 text-sm font-bold text-bg transition hover:bg-accent/90 disabled:opacity-60"
           >
             {busy ? "Turning off…" : "Turn off 2FA"}
           </button>
-          <button type="button" onClick={reset} className="text-sm font-semibold text-nh-charcoal/60">
+          <button type="button" onClick={reset} className="text-sm font-semibold text-muted">
             Cancel
           </button>
         </div>
@@ -147,15 +147,15 @@ export function TwoFactorSettings({
   if (!enabled && step === "idle") {
     return (
       <div>
-        <p className="text-sm text-nh-charcoal/70">
+        <p className="text-sm text-muted">
           Two-factor authentication is <span className="font-semibold">off</span>. Turn it on to require a code
           from an authenticator app (Google Authenticator, Authy, 1Password, etc.) each time you sign in.
         </p>
-        {error && <p className="mt-3 text-sm font-semibold text-red-600">{error}</p>}
+        {error && <p className="mt-3 text-sm font-semibold text-danger">{error}</p>}
         <button
           onClick={startSetup}
           disabled={busy}
-          className="mt-4 rounded-full bg-nh-navy px-5 py-2.5 text-sm font-bold text-white transition hover:bg-nh-navy/90 disabled:opacity-60"
+          className="mt-4 rounded-full bg-accent px-5 py-2.5 text-sm font-bold text-bg transition hover:bg-accent/90 disabled:opacity-60"
         >
           {busy ? "Starting…" : "Set up 2FA"}
         </button>
@@ -166,17 +166,17 @@ export function TwoFactorSettings({
   if (step === "setup") {
     return (
       <div>
-        <p className="text-sm text-nh-charcoal/70">
+        <p className="text-sm text-muted">
           Scan this with your authenticator app, then enter the 6-digit code it shows.
         </p>
         {qrDataUrl && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={qrDataUrl} alt="2FA QR code" className="mx-auto mt-4 h-[180px] w-[180px] rounded-xl border border-nh-lavender/70" />
+          <img src={qrDataUrl} alt="2FA QR code" className="mx-auto mt-4 h-[180px] w-[180px] rounded-xl border border-line/70" />
         )}
         {manualSecret && (
-          <p className="mt-3 text-center text-xs text-nh-charcoal/50">
+          <p className="mt-3 text-center text-xs text-muted">
             Can&apos;t scan it? Enter this code manually:{" "}
-            <span className="font-mono font-semibold text-nh-charcoal">{manualSecret}</span>
+            <span className="font-mono font-semibold text-ink">{manualSecret}</span>
           </p>
         )}
         <form onSubmit={confirmSetup} className="mt-5 flex flex-col gap-3">
@@ -187,18 +187,18 @@ export function TwoFactorSettings({
             value={code}
             onChange={(e) => setCode(e.target.value)}
             placeholder="000000"
-            className="rounded-xl border border-nh-lavender px-4 py-2.5 text-center tracking-[0.3em] focus:border-nh-navy focus:outline-none"
+            className="rounded-xl border border-line px-4 py-2.5 text-center tracking-[0.3em] focus:border-accent focus:outline-none"
           />
-          {error && <p className="text-sm font-semibold text-red-600">{error}</p>}
+          {error && <p className="text-sm font-semibold text-danger">{error}</p>}
           <div className="flex gap-3">
             <button
               type="submit"
               disabled={busy}
-              className="rounded-full bg-nh-navy px-5 py-2.5 text-sm font-bold text-white transition hover:bg-nh-navy/90 disabled:opacity-60"
+              className="rounded-full bg-accent px-5 py-2.5 text-sm font-bold text-bg transition hover:bg-accent/90 disabled:opacity-60"
             >
               {busy ? "Confirming…" : "Confirm"}
             </button>
-            <button type="button" onClick={reset} className="text-sm font-semibold text-nh-charcoal/60">
+            <button type="button" onClick={reset} className="text-sm font-semibold text-muted">
               Cancel
             </button>
           </div>
@@ -210,19 +210,19 @@ export function TwoFactorSettings({
   if (step === "backup_codes" && backupCodes) {
     return (
       <div>
-        <p className="text-sm font-semibold text-nh-navy">2FA is on.</p>
-        <p className="mt-2 text-sm text-nh-charcoal/70">
+        <p className="text-sm font-semibold text-accent">2FA is on.</p>
+        <p className="mt-2 text-sm text-muted">
           Save these one-time backup codes somewhere safe. Each works once, if you ever lose access to your
           authenticator app. They won&apos;t be shown again.
         </p>
-        <div className="mt-4 grid grid-cols-2 gap-2 rounded-xl bg-nh-cream p-4 font-mono text-sm">
+        <div className="mt-4 grid grid-cols-2 gap-2 rounded-xl bg-soft p-4 font-mono text-sm">
           {backupCodes.map((c) => (
             <span key={c}>{c}</span>
           ))}
         </div>
         <button
           onClick={finishEnabling}
-          className="mt-5 rounded-full bg-nh-navy px-5 py-2.5 text-sm font-bold text-white transition hover:bg-nh-navy/90"
+          className="mt-5 rounded-full bg-accent px-5 py-2.5 text-sm font-bold text-bg transition hover:bg-accent/90"
         >
           I&apos;ve saved these codes
         </button>

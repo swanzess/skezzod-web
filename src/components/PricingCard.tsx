@@ -7,8 +7,8 @@ export function PricingCard({ plan }: { plan: PlanDefinition }) {
     <div
       className={`relative flex flex-col rounded-3xl border p-8 ${
         plan.highlight
-          ? "border-nh-navy bg-nh-navy text-white shadow-xl shadow-nh-navy/20"
-          : "border-nh-lavender bg-white"
+          ? "border-accent bg-accent text-bg shadow-xl shadow-accent/20"
+          : "border-line bg-surface"
       }`}
     >
       {plan.badge && (
@@ -21,13 +21,13 @@ export function PricingCard({ plan }: { plan: PlanDefinition }) {
       )}
 
       <h3 className="font-display text-2xl font-bold">{plan.name}</h3>
-      <p className={`mt-1 text-sm ${plan.highlight ? "text-white/70" : "text-nh-charcoal/60"}`}>
+      <p className={`mt-1 text-sm ${plan.highlight ? "text-bg/70" : "text-muted"}`}>
         {plan.tagline}
       </p>
 
       <div className="mt-6 flex items-baseline gap-1">
         <span className="font-display text-4xl font-bold">{plan.priceDisplay}</span>
-        <span className={`text-sm ${plan.highlight ? "text-white/70" : "text-nh-charcoal/60"}`}>
+        <span className={`text-sm ${plan.highlight ? "text-bg/70" : "text-muted"}`}>
           {plan.period}
         </span>
       </div>
@@ -36,9 +36,9 @@ export function PricingCard({ plan }: { plan: PlanDefinition }) {
         {plan.featureList.map((f) => (
           <li key={f} className="flex items-start gap-2 text-sm">
             <span className="mt-0.5 flex-shrink-0">
-              <IconCheck color={plan.highlight ? "#3FB7B3" : "#1A7A4A"} />
+              <IconCheck color={plan.highlight ? "var(--bg)" : "#1A7A4A"} />
             </span>
-            <span className={plan.highlight ? "text-white/90" : "text-nh-charcoal/80"}>{f}</span>
+            <span className={plan.highlight ? "text-bg/90" : "text-ink/80"}>{f}</span>
           </li>
         ))}
       </ul>
@@ -47,8 +47,8 @@ export function PricingCard({ plan }: { plan: PlanDefinition }) {
         href={plan.id === "free" ? "/signup" : `/signup?plan=${plan.id}`}
         className={`mt-8 rounded-full px-5 py-3 text-center text-sm font-bold transition ${
           plan.highlight
-            ? "bg-white text-nh-navy hover:bg-nh-cream"
-            : "bg-nh-navy text-white hover:bg-nh-navy/90"
+            ? "bg-bg text-accent hover:bg-soft"
+            : "bg-accent text-bg hover:bg-accent/90"
         }`}
       >
         {plan.id === "free" ? "Start free" : `Start ${plan.trialDays}-day trial`}

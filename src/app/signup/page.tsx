@@ -7,6 +7,7 @@ import { useAuth } from "@/context/AuthContext";
 import { billingService } from "@/lib/billing";
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 import { TwoFactorPrompt } from "@/components/TwoFactorPrompt";
+import { AuthHero } from "@/components/AuthHero";
 import { PlanId } from "@/lib/plans";
 
 function SignUpForm() {
@@ -61,9 +62,11 @@ function SignUpForm() {
   }
 
   return (
-    <div className="mx-auto flex min-h-[70vh] max-w-md flex-col justify-center px-5 py-16">
-      <h1 className="font-display text-3xl font-bold text-nh-navy">Create your account</h1>
-      <p className="mt-2 text-sm text-nh-charcoal/60">
+    <div className="grid min-h-[70vh] md:min-h-[640px] md:grid-cols-2">
+      <AuthHero quote="Help the people you love spot a scam before it costs them anything." />
+      <div className="mx-auto flex h-full w-full max-w-md flex-col justify-center px-5 py-16">
+      <h1 className="font-display text-3xl font-bold text-accent">Create your account</h1>
+      <p className="mt-2 text-sm text-muted">
         {planParam === "free"
           ? "Free forever — 5 checks a day, no credit card needed."
           : `Starting your ${planParam} plan — you'll set up payment next.`}
@@ -73,35 +76,35 @@ function SignUpForm() {
         <GoogleSignInButton text="signup_with" onIdToken={onGoogleToken} />
       </div>
 
-      <div className="my-6 flex items-center gap-3 text-xs font-semibold uppercase tracking-wide text-nh-charcoal/40">
-        <span className="h-px flex-1 bg-nh-lavender/70" />
+      <div className="my-6 flex items-center gap-3 text-xs font-semibold uppercase tracking-wide text-muted">
+        <span className="h-px flex-1 bg-line/70" />
         or
-        <span className="h-px flex-1 bg-nh-lavender/70" />
+        <span className="h-px flex-1 bg-line/70" />
       </div>
 
       <form onSubmit={onSubmit} className="flex flex-col gap-4">
-        <label className="flex flex-col gap-1.5 text-sm font-semibold text-nh-charcoal">
+        <label className="flex flex-col gap-1.5 text-sm font-semibold text-ink">
           Name
           <input
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="rounded-xl border border-nh-lavender px-4 py-2.5 font-normal focus:border-nh-navy focus:outline-none"
+            className="rounded-xl border border-line px-4 py-2.5 font-normal focus:border-accent focus:outline-none"
             placeholder="Jane Doe"
           />
         </label>
-        <label className="flex flex-col gap-1.5 text-sm font-semibold text-nh-charcoal">
+        <label className="flex flex-col gap-1.5 text-sm font-semibold text-ink">
           Email
           <input
             required
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="rounded-xl border border-nh-lavender px-4 py-2.5 font-normal focus:border-nh-navy focus:outline-none"
+            className="rounded-xl border border-line px-4 py-2.5 font-normal focus:border-accent focus:outline-none"
             placeholder="you@example.com"
           />
         </label>
-        <label className="flex flex-col gap-1.5 text-sm font-semibold text-nh-charcoal">
+        <label className="flex flex-col gap-1.5 text-sm font-semibold text-ink">
           Password
           <input
             required
@@ -109,28 +112,29 @@ function SignUpForm() {
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="rounded-xl border border-nh-lavender px-4 py-2.5 font-normal focus:border-nh-navy focus:outline-none"
+            className="rounded-xl border border-line px-4 py-2.5 font-normal focus:border-accent focus:outline-none"
             placeholder="At least 6 characters"
           />
         </label>
 
-        {error && <p className="text-sm font-semibold text-red-600">{error}</p>}
+        {error && <p className="text-sm font-semibold text-danger">{error}</p>}
 
         <button
           type="submit"
           disabled={busy}
-          className="mt-2 rounded-full bg-nh-navy px-5 py-3 text-sm font-bold text-white transition hover:bg-nh-navy/90 disabled:opacity-60"
+          className="mt-2 rounded-full bg-accent px-5 py-3 text-sm font-bold text-bg transition hover:bg-accent/90 disabled:opacity-60"
         >
           {busy ? "Creating account…" : planParam === "free" ? "Create free account" : "Continue to payment"}
         </button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-nh-charcoal/60">
+      <p className="mt-6 text-center text-sm text-muted">
         Already have an account?{" "}
-        <Link href="/signin" className="font-semibold text-nh-navy">
+        <Link href="/signin" className="font-semibold text-accent">
           Sign in
         </Link>
       </p>
+      </div>
     </div>
   );
 }

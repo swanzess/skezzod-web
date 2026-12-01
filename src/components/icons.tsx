@@ -2,7 +2,7 @@
  * Feature icons — ported from skezzod-app's WelcomeScreen.tsx so the web
  * marketing page echoes the same visual language as the mobile app.
  */
-export function IconSearch({ color = "#1B5EBF" }: { color?: string }) {
+export function IconSearch({ color = "var(--accent)" }: { color?: string }) {
   return (
     <svg width={24} height={24} viewBox="0 0 24 24" fill="none">
       <circle cx="10" cy="10" r="6" stroke={color} strokeWidth="2" />
@@ -11,7 +11,7 @@ export function IconSearch({ color = "#1B5EBF" }: { color?: string }) {
   );
 }
 
-export function IconPeople({ color = "#1B5EBF" }: { color?: string }) {
+export function IconPeople({ color = "var(--accent)" }: { color?: string }) {
   return (
     <svg width={24} height={24} viewBox="0 0 24 24" fill="none">
       <circle cx="9" cy="7" r="3" stroke={color} strokeWidth="1.9" />
@@ -22,7 +22,7 @@ export function IconPeople({ color = "#1B5EBF" }: { color?: string }) {
   );
 }
 
-export function IconBrain({ color = "#1B5EBF" }: { color?: string }) {
+export function IconBrain({ color = "var(--accent)" }: { color?: string }) {
   return (
     <svg width={24} height={24} viewBox="0 0 24 24" fill="none">
       <path
@@ -43,7 +43,7 @@ export function IconBrain({ color = "#1B5EBF" }: { color?: string }) {
   );
 }
 
-export function IconChart({ color = "#1B5EBF" }: { color?: string }) {
+export function IconChart({ color = "var(--accent)" }: { color?: string }) {
   return (
     <svg width={24} height={24} viewBox="0 0 24 24" fill="none">
       <path d="M4 20L8 14L12 16L17 9L21 11" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />

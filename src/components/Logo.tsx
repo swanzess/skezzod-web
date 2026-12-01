@@ -1,35 +1,83 @@
-import Image from "next/image";
 import Link from "next/link";
 
+/** The NeriNest shield mark — used standalone (ShieldBadge) and inside the wordmark (Logo). */
+export function ShieldIcon({
+  size = 24,
+  color = "currentColor",
+  strokeWidth = 1.7,
+}: {
+  size?: number;
+  color?: string;
+  strokeWidth?: number;
+}) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      fill="none"
+      stroke={color}
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 2 3 6v6c0 5 4 8 9 10 5-2 9-5 9-10V6z" />
+      <path d="m8 12 3 3 5-6" />
+    </svg>
+  );
+}
+
+/** A larger decorative ring-and-shield badge for hero sections (dark/accent backgrounds). */
+export function ShieldBadge({ size = 140 }: { size?: number }) {
+  return (
+    <div
+      className="flex shrink-0 items-center justify-center rounded-full"
+      style={{
+        width: size,
+        height: size,
+        border: "1px solid rgba(255,255,255,0.35)",
+        boxShadow: "0 0 0 14px rgba(255,255,255,0.06), 0 0 0 28px rgba(255,255,255,0.03)",
+      }}
+    >
+      <ShieldIcon size={Math.round(size * 0.52)} color="var(--bg)" strokeWidth={1.3} />
+    </div>
+  );
+}
+
 export function Logo({
-  variant = "navy",
-  height = 36,
+  variant = "dark",
+  height = 28,
   href = "/",
 }: {
-  variant?: "navy" | "white";
+  /** "dark" = ink text on a light/surface background. "light" = bg-colored text on an accent background. */
+  variant?: "dark" | "light";
   height?: number;
-  width?: number;
   href?: string | null;
 }) {
-  const src = variant === "white" ? "/brand/wordmark-white.png" : "/brand/wordmark-navy.png";
-  // native wordmark aspect ratio is ~3.65:1
-  const width = Math.round(height * 3.65);
+  const textClass = variant === "light" ? "text-bg" : "text-ink";
+  const badgeClass = variant === "light" ? "bg-bg text-accent" : "bg-accent text-white";
+  const badgeSize = Math.round(height * 1.35);
 
-  const img = (
-    <Image
-      src={src}
-      alt="Nerinest"
-      width={width}
-      height={height}
-      priority
-      style={{ height, width: "auto" }}
-    />
+  const content = (
+    <span
+      className="inline-flex items-center gap-2.5 font-bold tracking-tight"
+      style={{ fontSize: Math.round(height * 0.72) }}
+    >
+      <span
+        className={`inline-flex shrink-0 items-center justify-center rounded-[28%] ${badgeClass}`}
+        style={{ width: badgeSize, height: badgeSize }}
+      >
+        <ShieldIcon size={Math.round(badgeSize * 0.6)} />
+      </span>
+      <span className={textClass}>NeriNest</span>
+    </span>
   );
 
-  if (!href) return img;
+  if (!href) return content;
   return (
-    <Link href={href} aria-label="Nerinest home">
-      {img}
+    <Link href={href} aria-label="NeriNest home" className="inline-block">
+      {content}
     </Link>
   );
 }

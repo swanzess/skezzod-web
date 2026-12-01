@@ -60,6 +60,79 @@ export interface StatsResponse {
   community_note: string;
 }
 
+// ── Photo/video deepfake check ──────────────────────────────────────────
+
+export type MediaType = "image" | "video";
+export type MediaVerdict = "LIKELY_ALTERED" | "LIKELY_AUTHENTIC" | "INCONCLUSIVE";
+
+export interface DecodeMediaRequest {
+  media_type: MediaType;
+  /**
+   * A stable reference to the media being checked — never raw file bytes.
+   * The server (skezzod-api's DecodeMediaRequest, app/core/models.py) hashes
+   * (media_type, media_ref) into a deterministic-but-varied placeholder
+   * verdict, so this just needs to be a stable client-generated content hash
+   * (8–4096 chars). We compute a SHA-256 hex digest of the file in the
+   * browser via the Web Crypto API and send that — the file itself never
+   * leaves the device.
+   */
+  media_ref: string;
+}
+
+export interface DecodeMediaResponse {
+  verdict: MediaVerdict;
+  confidence_pct: number;
+  flagged_artifacts: string[];
+  model_version: string;
+  disclaimer: string;
+}
+
+// ── Phone number lookup ──────────────────────────────────────────────────
+
+export type PhoneRiskLevel = "high" | "medium" | "low" | "unknown";
+
+export interface LookupPhoneResponse {
+  phone_number: string;
+  risk_level: PhoneRiskLevel;
+  report_count_30d: number;
+  common_label: string | null;
+  model_version: string;
+}
+
+// ── Family code word ──────────────────────────────────────────────────────
+
+export interface CodewordSetResponse {
+  set: true;
+  updated_at: string;
+}
+
+export interface CodewordStatusResponse {
+  is_set: boolean;
+  updated_at: string | null;
+}
+
+export type CodewordCheckResult = "pass" | "fail";
+
+export interface CodewordVerifyLogResponse {
+  logged: true;
+  id: string;
+  at: string;
+}
+
+// ── Protection summary ────────────────────────────────────────────────────
+
+export interface ProtectionSummaryResponse {
+  dark_web: {
+    exposures_found: number;
+    monitored_emails: number;
+    monitored_phones: number;
+    last_checked: string;
+  };
+  credit: { available: false };
+  insurance: { available: false };
+  financial_accounts: { available: false };
+}
+
 export class ApiError extends Error {
   status: number;
   constructor(status: number, message: string) {
@@ -143,6 +216,49 @@ class NerinestAPI {
 
   async getStats(): Promise<StatsResponse> {
     return this.request("/api/v1/intel/stats");
+  }
+
+  /** Photo/video "is this altered?" check — beta, see DecodeMediaResponse.disclaimer. */
+  async decodeMedia(req: DecodeMediaRequest): Promise<DecodeMediaResponse> {
+    return this.request<DecodeMediaResponse>("/api/v1/decode/media", {
+      method: "POST",
+      body: JSON.stringify(req),
+    });
+  }
+
+  /** Caller-ID style risk lookup for a phone number. */
+  async lookupPhone(phoneNumber: string): Promise<LookupPhoneResponse> {
+    return this.request<LookupPhoneResponse>("/api/v1/lookup/phone", {
+      method: "POST",
+      body: JSON.stringify({ phone_number: phoneNumber }),
+    });
+  }
+
+  /** Sets (or replaces) the family's shared verification code word. */
+  async setFamilyCodeword(codeword: string): Promise<CodewordSetResponse> {
+    return this.request<CodewordSetResponse>("/api/v1/family/codeword", {
+      method: "POST",
+      body: JSON.stringify({ codeword }),
+    });
+  }
+
+  async getFamilyCodewordStatus(): Promise<CodewordStatusResponse> {
+    return this.request<CodewordStatusResponse>("/api/v1/family/codeword/status");
+  }
+
+  /** Logs the outcome of a "did the caller know the code word?" check. */
+  async logCodewordVerify(result: CodewordCheckResult, context?: string): Promise<CodewordVerifyLogResponse> {
+    return this.request<CodewordVerifyLogResponse>("/api/v1/family/codeword/verify-log", {
+      method: "POST",
+      body: JSON.stringify({ result, ...(context ? { context } : {}) }),
+    });
+  }
+
+  /** Dark-web exposure + the not-yet-available protection categories (see
+   *  /protection page — those render fixed "coming soon" cards and never
+   *  fabricate a score or figure for them). */
+  async getProtectionSummary(): Promise<ProtectionSummaryResponse> {
+    return this.request<ProtectionSummaryResponse>("/api/v1/protection/summary");
   }
 }
 
