@@ -12,9 +12,12 @@ name: Deploy
 #
 # Required repo secrets (this repo has its own secret store — copying the
 # same values from skezzod-app's secrets doesn't carry over automatically):
-#   FIREBASE_SERVICE_ACCOUNT_SKEZZOD_PROD — same JSON key already generated
-#     for skezzod-app's deploy-web.yml (firebase-hosting-sa). Reuse it:
-#     paste the same key contents as this repo's secret of the same name.
+#   FIREBASE_SERVICE_ACCOUNT_NERINEST_PROD — JSON key for
+#     firebase-hosting-sa@nerinest-prod.iam.gserviceaccount.com. Generate with:
+#       gcloud iam service-accounts keys create key.json \
+#         --iam-account=firebase-hosting-sa@nerinest-prod.iam.gserviceaccount.com
+#     paste key.json's contents as this secret's value, then delete the local
+#     file. Rotate periodically (gcloud iam service-accounts keys list/delete).
 #   NEXT_PUBLIC_API_URL                 — optional; falls back to the live Cloud Run URL
 #   NEXT_PUBLIC_FIREBASE_API_KEY
 #   NEXT_PUBLIC_FIREBASE_PROJECT_ID
@@ -24,10 +27,10 @@ name: Deploy
 #   NEXT_PUBLIC_SITE_URL                 — e.g. https://app.nerinest.com
 #   NEXT_PUBLIC_GOOGLE_CLIENT_ID          — optional; blank hides the Google button (see .env.example)
 #
-# This deploys to the SAME Firebase Hosting site (skezzod-prod's default
-# site) that skezzod-app's deploy-web.yml used to own. That workflow has
-# been disabled (see skezzod-app's deploy-web.yml header) so the two don't
-# overwrite each other.
+# This deploys to nerinest-prod's default Firebase Hosting site — the same
+# one skezzod-app's deploy-web.yml used to own on skezzod-prod before the
+# NeriNest migration. That workflow is disabled (see skezzod-app's
+# deploy-web.yml header) so the two don't overwrite each other.
 
 on:
   push:
@@ -76,8 +79,8 @@ jobs:
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
-          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SKEZZOD_PROD }}
-          projectId: skezzod-prod
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_NERINEST_PROD }}
+          projectId: nerinest-prod
           channelId: live
 
   # PR preview — same build, deployed to an auto-expiring Firebase Hosting
@@ -121,5 +124,5 @@ jobs:
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
-          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SKEZZOD_PROD }}
-          projectId: skezzod-prod
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_NERINEST_PROD }}
+          projectId: nerinest-prod

@@ -7,11 +7,11 @@
 export const ENV = {
   API_URL:
     process.env.NEXT_PUBLIC_API_URL ??
-    "https://skezzod-api-3evmje7tva-uc.a.run.app",
+    "https://nerinest-api-563530857457.us-central1.run.app",
 
   FIREBASE_API_KEY: process.env.NEXT_PUBLIC_FIREBASE_API_KEY ?? "",
   FIREBASE_PROJECT_ID:
-    process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID ?? "skezzod-prod",
+    process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID ?? "nerinest-prod",
 
   // Stripe price IDs only — Checkout Sessions are created server-side by
   // skezzod-api, which holds the secret key. This client never talks to
