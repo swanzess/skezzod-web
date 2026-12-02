@@ -79,6 +79,14 @@ export default function DashboardPage() {
           <p className="font-display text-xl font-bold text-accent">Learn</p>
           <p className="mt-2 text-sm text-muted">Daily inoculation lessons and the full scam playbook.</p>
         </Link>
+
+        <Link
+          href="/intel"
+          className="rounded-2xl border border-line/70 p-6 transition hover:border-accent"
+        >
+          <p className="font-display text-xl font-bold text-accent">Intelligence</p>
+          <p className="mt-2 text-sm text-muted">Live community stats and the week&apos;s top scam trends.</p>
+        </Link>
       </div>
 
       <div className="mt-10 flex flex-wrap gap-6">
@@ -90,6 +98,9 @@ export default function DashboardPage() {
         </Link>
         <Link href="/learn" className="text-sm font-semibold text-accent">
           Learn hub →
+        </Link>
+        <Link href="/intel" className="text-sm font-semibold text-accent">
+          Scam intelligence →
         </Link>
       </div>
     </div>
