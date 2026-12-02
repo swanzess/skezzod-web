@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
-import { CATEGORIES, SCAM_TYPES, ScamCategory } from "@/lib/scamPlaybook";
+import { useEffect, useState } from "react";
+import { api, PlaybookEntry } from "@/lib/api";
+
+const CATEGORIES = ["All", "Financial", "Government", "AI-Powered", "Social", "Tech"] as const;
 
 const SEVERITY_STYLE: Record<string, { bg: string; fg: string }> = {
   critical: { bg: "var(--danger-soft)", fg: "var(--danger)" },
@@ -10,11 +12,33 @@ const SEVERITY_STYLE: Record<string, { bg: string; fg: string }> = {
 };
 
 export default function ScamPlaybookPage() {
-  const [category, setCategory] = useState<ScamCategory>("All");
+  const [entries, setEntries] = useState<PlaybookEntry[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [category, setCategory] = useState<(typeof CATEGORIES)[number]>("All");
   const [search, setSearch] = useState("");
   const [expanded, setExpanded] = useState<string | null>(null);
 
-  const filtered = SCAM_TYPES.filter((s) => {
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await api.getPlaybook();
+        if (cancelled) return;
+        setEntries(res);
+        setError(false);
+      } catch {
+        if (!cancelled) setError(true);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const filtered = entries.filter((s) => {
     const catMatch = category === "All" || s.category === category;
     const q = search.trim().toLowerCase();
     const searchMatch = !q || s.name.toLowerCase().includes(q) || s.hook.toLowerCase().includes(q);
@@ -48,86 +72,107 @@ export default function ScamPlaybookPage() {
         ))}
       </div>
 
-      <div className="mt-8 space-y-4">
-        {filtered.length === 0 && (
-          <p className="text-sm text-muted">No scam types match that search.</p>
-        )}
+      {loading && <p className="mt-10 text-sm text-muted">Loading…</p>}
 
-        {filtered.map((scam) => {
-          const isOpen = expanded === scam.id;
-          const severity = SEVERITY_STYLE[scam.severity] ?? SEVERITY_STYLE.medium;
-          return (
-            <div key={scam.id} className="rounded-2xl border border-line/70 p-6">
-              <button
-                onClick={() => setExpanded(isOpen ? null : scam.id)}
-                className="flex w-full items-start gap-4 text-left"
-              >
-                <span className="text-2xl">{scam.icon}</span>
-                <div className="flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="font-display text-lg font-bold text-ink">{scam.name}</p>
-                    <span
-                      className="rounded-full px-2.5 py-0.5 text-xs font-bold"
-                      style={{ backgroundColor: severity.bg, color: severity.fg }}
-                    >
-                      {scam.severity}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-sm text-muted">{scam.hook}</p>
-                  <div className="mt-3 flex flex-wrap gap-4 text-xs text-muted">
-                    <span>
-                      <span className="font-bold text-ink">{scam.victims_2026}</span> victims 2026
-                    </span>
-                    <span>
-                      <span className="font-bold text-danger">{scam.avg_loss}</span> avg loss
-                    </span>
-                    <span className="font-bold uppercase tracking-wide text-accent">{scam.category}</span>
-                  </div>
-                </div>
-                <span className="text-sm font-bold text-muted">{isOpen ? "↑" : "↓"}</span>
-              </button>
+      {!loading && error && (
+        <p className="mt-10 text-sm text-muted">Couldn&apos;t load the playbook right now. Try again shortly.</p>
+      )}
 
-              {isOpen && (
-                <div className="mt-5 space-y-5 border-t border-line/60 pt-5">
-                  <div>
-                    <p className="text-xs font-bold uppercase tracking-wide text-muted">How it starts</p>
-                    <p className="mt-1 text-sm leading-relaxed text-ink/80">{scam.how_it_starts}</p>
-                  </div>
-                  <div>
-                    <p className="text-xs font-bold uppercase tracking-wide text-muted">Psychological hook</p>
-                    <p className="mt-1 text-sm leading-relaxed text-ink/80">{scam.psychological_hook}</p>
-                  </div>
-                  <div>
-                    <p className="text-xs font-bold uppercase tracking-wide text-danger">Red flags</p>
-                    <ul className="mt-2 space-y-1.5">
-                      {scam.red_flags.map((flag) => (
-                        <li key={flag} className="flex gap-2 text-sm text-ink/80">
-                          <span className="text-danger">⚑</span>
-                          <span>{flag}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                  <div className="rounded-xl bg-soft p-4">
-                    <p className="text-xs font-bold uppercase tracking-wide text-accent">What to do</p>
-                    <p className="mt-1 text-sm font-semibold text-ink">{scam.what_to_do}</p>
-                  </div>
-                  <div>
-                    <p className="text-xs font-bold uppercase tracking-wide text-muted">Known variants</p>
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      {scam.variants.map((v) => (
-                        <span key={v} className="rounded-full bg-soft/60 px-3 py-1 text-xs font-semibold text-ink/70">
-                          {v}
+      {!loading && !error && (
+        <div className="mt-8 space-y-4">
+          {filtered.length === 0 && (
+            <p className="text-sm text-muted">No scam types match that search.</p>
+          )}
+
+          {filtered.map((scam) => {
+            const isOpen = expanded === scam.id;
+            const severity = SEVERITY_STYLE[scam.severity] ?? SEVERITY_STYLE.medium;
+            return (
+              <div key={scam.id} className="rounded-2xl border border-line/70 p-6">
+                <button
+                  onClick={() => setExpanded(isOpen ? null : scam.id)}
+                  className="flex w-full items-start gap-4 text-left"
+                >
+                  <span className="text-2xl">{scam.icon}</span>
+                  <div className="flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="font-display text-lg font-bold text-ink">{scam.name}</p>
+                      <span
+                        className="rounded-full px-2.5 py-0.5 text-xs font-bold"
+                        style={{ backgroundColor: severity.bg, color: severity.fg }}
+                      >
+                        {scam.severity}
+                      </span>
+                      {scam.auto_generated && (
+                        <span className="rounded-full bg-soft px-2.5 py-0.5 text-xs font-bold text-accent">
+                          New — seen in recent reports
                         </span>
-                      ))}
+                      )}
+                    </div>
+                    <p className="mt-1 text-sm text-muted">{scam.hook}</p>
+                    <div className="mt-3 flex flex-wrap gap-4 text-xs text-muted">
+                      {scam.victims_2026 ? (
+                        <span>
+                          <span className="font-bold text-ink">{scam.victims_2026}</span> victims 2026
+                        </span>
+                      ) : (
+                        <span className="italic">Stats pending next annual report</span>
+                      )}
+                      {scam.avg_loss && (
+                        <span>
+                          <span className="font-bold text-danger">{scam.avg_loss}</span> avg loss
+                        </span>
+                      )}
+                      <span className="font-bold uppercase tracking-wide text-accent">{scam.category}</span>
                     </div>
                   </div>
-                </div>
-              )}
-            </div>
-          );
-        })}
-      </div>
+                  <span className="text-sm font-bold text-muted">{isOpen ? "↑" : "↓"}</span>
+                </button>
+
+                {isOpen && (
+                  <div className="mt-5 space-y-5 border-t border-line/60 pt-5">
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-wide text-muted">How it starts</p>
+                      <p className="mt-1 text-sm leading-relaxed text-ink/80">{scam.how_it_starts}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-wide text-muted">Psychological hook</p>
+                      <p className="mt-1 text-sm leading-relaxed text-ink/80">{scam.psychological_hook}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-wide text-danger">Red flags</p>
+                      <ul className="mt-2 space-y-1.5">
+                        {scam.red_flags.map((flag) => (
+                          <li key={flag} className="flex gap-2 text-sm text-ink/80">
+                            <span className="text-danger">⚑</span>
+                            <span>{flag}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div className="rounded-xl bg-soft p-4">
+                      <p className="text-xs font-bold uppercase tracking-wide text-accent">What to do</p>
+                      <p className="mt-1 text-sm font-semibold text-ink">{scam.what_to_do}</p>
+                    </div>
+                    {scam.variants.length > 0 && (
+                      <div>
+                        <p className="text-xs font-bold uppercase tracking-wide text-muted">Known variants</p>
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          {scam.variants.map((v) => (
+                            <span key={v} className="rounded-full bg-soft/60 px-3 py-1 text-xs font-semibold text-ink/70">
+                              {v}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

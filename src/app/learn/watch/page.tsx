@@ -84,12 +84,16 @@ export default function WatchLearnPage() {
                   {video.is_new && (
                     <span className="rounded-full bg-soft px-2 py-0.5 text-[10px] font-bold text-accent">NEW</span>
                   )}
-                  <span className="font-mono text-[11px] text-muted">{video.duration}</span>
+                  <span className="font-mono text-[11px] text-muted">
+                    {video.duration ?? (video.kind === "briefing" ? "Article" : "Resource")}
+                  </span>
                 </div>
               </div>
               <p className="mt-3 font-display text-lg font-bold text-ink">{video.title}</p>
               <p className="mt-2 text-sm leading-relaxed text-ink/75">{video.description}</p>
-              <p className="mt-3 text-xs font-bold text-accent">Watch on official source →</p>
+              <p className="mt-3 text-xs font-bold text-accent">
+                {video.kind === "video" ? "Watch on official source →" : "Read on official source →"}
+              </p>
             </a>
           ))}
         </div>

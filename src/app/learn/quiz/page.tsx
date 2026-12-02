@@ -1,12 +1,25 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { QUIZ_MESSAGES } from "@/lib/scamQuiz";
+import { api, QuizMessage } from "@/lib/api";
 
 const DIFFICULTY_LABEL = ["", "Easy", "Medium", "Hard"];
 
+function shuffle<T>(arr: T[]): T[] {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
 export default function SpotTheScamPage() {
+  const [messages, setMessages] = useState<QuizMessage[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+
   const [index, setIndex] = useState(0);
   const [score, setScore] = useState(0);
   const [streak, setStreak] = useState(0);
@@ -14,14 +27,33 @@ export default function SpotTheScamPage() {
   const [userAnswer, setUserAnswer] = useState<boolean | null>(null);
   const [gameOver, setGameOver] = useState(false);
 
-  const current = QUIZ_MESSAGES[index];
-  const isCorrect = userAnswer === current?.isScam;
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await api.getQuiz();
+        if (cancelled) return;
+        setMessages(shuffle(res));
+        setError(false);
+      } catch {
+        if (!cancelled) setError(true);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const current = messages[index];
+  const isCorrect = userAnswer === current?.is_scam;
 
   function handleAnswer(isScam: boolean) {
-    if (answered) return;
+    if (answered || !current) return;
     setUserAnswer(isScam);
     setAnswered(true);
-    const correct = isScam === current.isScam;
+    const correct = isScam === current.is_scam;
     if (correct) {
       setScore((s) => s + (1 + streak));
       setStreak((s) => s + 1);
@@ -31,7 +63,7 @@ export default function SpotTheScamPage() {
   }
 
   function nextCard() {
-    if (index >= QUIZ_MESSAGES.length - 1) {
+    if (index >= messages.length - 1) {
       setGameOver(true);
       return;
     }
@@ -41,6 +73,7 @@ export default function SpotTheScamPage() {
   }
 
   function playAgain() {
+    setMessages((m) => shuffle(m));
     setIndex(0);
     setScore(0);
     setStreak(0);
@@ -49,8 +82,27 @@ export default function SpotTheScamPage() {
     setGameOver(false);
   }
 
+  if (loading) {
+    return (
+      <div className="mx-auto max-w-lg px-5 py-20 text-center">
+        <p className="text-sm text-muted">Loading…</p>
+      </div>
+    );
+  }
+
+  if (error || messages.length === 0) {
+    return (
+      <div className="mx-auto max-w-lg px-5 py-20 text-center">
+        <p className="text-sm text-muted">Couldn&apos;t load the quiz right now. Try again shortly.</p>
+        <Link href="/learn" className="mt-6 inline-block text-sm text-muted hover:text-accent">
+          ← Back to Learn
+        </Link>
+      </div>
+    );
+  }
+
   if (gameOver) {
-    const pct = Math.round((score / (QUIZ_MESSAGES.length * 2)) * 100);
+    const pct = Math.round((score / (messages.length * 2)) * 100);
     const headline = pct >= 70 ? "Excellent — your scam detection is sharp." : pct >= 50 ? "Good. Keep practicing the harder ones." : "More practice will sharpen your detection instincts.";
     const emoji = pct >= 70 ? "🏆" : pct >= 50 ? "🎯" : "📚";
     return (
@@ -84,12 +136,12 @@ export default function SpotTheScamPage() {
       <div className="mt-4 flex items-center justify-between gap-4">
         <div className="flex-1">
           <p className="font-mono text-xs text-muted">
-            {index + 1} / {QUIZ_MESSAGES.length}
+            {index + 1} / {messages.length}
           </p>
           <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-soft">
             <div
               className="h-full rounded-full bg-accent transition-all"
-              style={{ width: `${((index + 1) / QUIZ_MESSAGES.length) * 100}%` }}
+              style={{ width: `${((index + 1) / messages.length) * 100}%` }}
             />
           </div>
         </div>
@@ -119,7 +171,7 @@ export default function SpotTheScamPage() {
             FROM: <span className="text-ink">{current.sender}</span>
           </p>
         )}
-        <p className="mt-3 text-sm leading-relaxed text-ink">{current.content}</p>
+        <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-ink">{current.content}</p>
         {current.type === "SMS" && <p className="mt-3 font-mono text-[11px] text-muted">Sender: {current.sender}</p>}
       </div>
 
@@ -174,7 +226,7 @@ export default function SpotTheScamPage() {
             onClick={nextCard}
             className="mt-4 w-full rounded-xl bg-accent py-3 text-sm font-bold text-bg transition hover:bg-accent/90"
           >
-            {index < QUIZ_MESSAGES.length - 1 ? "Next message →" : "See results →"}
+            {index < messages.length - 1 ? "Next message →" : "See results →"}
           </button>
         </div>
       )}

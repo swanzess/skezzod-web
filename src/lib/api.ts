@@ -128,10 +128,45 @@ export interface VideoEntry {
   source_color: string;
   title: string;
   description: string;
-  duration: string;
+  duration: string | null;
   category: string;
+  kind: "video" | "briefing" | "resource";
   is_new: boolean;
   url: string;
+}
+
+// ── Spot the Scam quiz ────────────────────────────────────────────────────
+
+export interface QuizMessage {
+  id: string;
+  difficulty: number;
+  type: "SMS" | "EMAIL";
+  is_scam: boolean;
+  content: string;
+  sender: string;
+  explanation: string;
+  flags: string[];
+  category: string;
+  auto_generated: boolean;
+}
+
+// ── Scam Playbook ─────────────────────────────────────────────────────────
+
+export interface PlaybookEntry {
+  id: string;
+  name: string;
+  category: string;
+  icon: string;
+  severity: "critical" | "high" | "medium";
+  victims_2026: string;
+  avg_loss: string;
+  hook: string;
+  how_it_starts: string;
+  psychological_hook: string;
+  red_flags: string[];
+  what_to_do: string;
+  variants: string[];
+  auto_generated: boolean;
 }
 
 // ── Photo/video deepfake check ──────────────────────────────────────────
@@ -382,6 +417,21 @@ class NerinestAPI {
     if (category && category !== "All") params.set("category", category);
     const qs = params.toString();
     return this.request(`/api/v1/learn/videos${qs ? `?${qs}` : ""}`);
+  }
+
+  /** Spot the Scam quiz bank — hand-authored baseline + weekly-generated
+   *  scam examples. Public, no auth required. */
+  async getQuiz(): Promise<QuizMessage[]> {
+    return this.request("/api/v1/learn/quiz");
+  }
+
+  /** Scam Playbook — hand-authored baseline + entries auto-drafted for
+   *  newly-emerging categories. Public, no auth required. */
+  async getPlaybook(category?: string): Promise<PlaybookEntry[]> {
+    const params = new URLSearchParams();
+    if (category && category !== "All") params.set("category", category);
+    const qs = params.toString();
+    return this.request(`/api/v1/learn/playbook${qs ? `?${qs}` : ""}`);
   }
 
   /** Dark-web exposure + the not-yet-available protection categories (see
