@@ -102,6 +102,24 @@ export interface StatsResponse {
   community_note: string;
 }
 
+// ── Curated threat-intel news (Learn hub) ────────────────────────────────
+
+export interface NewsItem {
+  id: string;
+  source: string;
+  title: string;
+  summary: string;
+  category: string;
+  severity: "low" | "medium" | "high" | "critical";
+  url: string;
+  published_at?: string | null;
+}
+
+export interface NewsResponse {
+  items: NewsItem[];
+  data_note: string;
+}
+
 // ── Photo/video deepfake check ──────────────────────────────────────────
 
 export type MediaType = "image" | "video";
@@ -294,6 +312,13 @@ class NerinestAPI {
 
   async getRecoveryGuide(category: string): Promise<RecoveryGuide> {
     return this.request(`/api/v1/recovery/${encodeURIComponent(category)}`);
+  }
+
+  async getNews(category?: string, limit = 20): Promise<NewsResponse> {
+    const params = new URLSearchParams();
+    if (category) params.set("category", category);
+    params.set("limit", String(limit));
+    return this.request(`/api/v1/intel/news?${params.toString()}`);
   }
 
   /** Photo/video "is this altered?" check — beta, see DecodeMediaResponse.disclaimer. */

@@ -13,7 +13,7 @@ export default function LearnPage() {
         A few minutes a day builds real resistance to the scams that are working right now.
       </p>
 
-      <div className="mt-10 grid gap-6 sm:grid-cols-2">
+      <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         <Link
           href="/learn/daily"
           className="rounded-2xl border border-line/70 p-6 transition hover:border-accent"
@@ -31,6 +31,16 @@ export default function LearnPage() {
           <p className="font-display text-xl font-bold text-accent">Scam Playbook →</p>
           <p className="mt-2 text-sm text-muted">
             Browse how the major scams work, searchable and filterable by category.
+          </p>
+        </Link>
+
+        <Link
+          href="/learn/briefing"
+          className="rounded-2xl border border-line/70 p-6 transition hover:border-accent"
+        >
+          <p className="font-display text-xl font-bold text-accent">This Week in Scams →</p>
+          <p className="mt-2 text-sm text-muted">
+            Real stories from KrebsOnSecurity, FTC, FBI IC3 and more, summarized daily.
           </p>
         </Link>
       </div>
