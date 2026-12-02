@@ -35,14 +35,8 @@ export default function DashboardPage() {
             You&apos;re on the <strong>{plan.name}</strong> plan.
           </p>
         </div>
-        {user.plan === "free" && (
-          <Link
-            href="/pricing"
-            className="rounded-full bg-accent px-5 py-2.5 text-sm font-bold text-bg transition hover:bg-accent/90"
-          >
-            Upgrade plan
-          </Link>
-        )}
+        {/* Upgrade CTA pulled until core functionality is fully validated and
+            Stripe is wired back in — see account page for the same change. */}
       </div>
 
       <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

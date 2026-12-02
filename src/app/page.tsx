@@ -1,7 +1,5 @@
 import Link from "next/link";
 import Image from "next/image";
-import { PLAN_LIST } from "@/lib/plans";
-import { PricingCard } from "@/components/PricingCard";
 import { IconSearch, IconPeople, IconBrain, IconChart } from "@/components/icons";
 
 const FEATURES = [
@@ -100,23 +98,9 @@ export default function HomePage() {
         <div className="h-px w-full bg-line" />
       </section>
 
-      {/* Pricing teaser */}
-      <section className="mx-auto max-w-6xl px-5 py-20">
-        <div className="mx-auto max-w-2xl text-center">
-          <h2 className="font-display text-3xl font-bold text-accent sm:text-4xl">
-            Simple plans for every household
-          </h2>
-          <p className="mt-4 text-ink/70">
-            Start free. Upgrade any time — every paid plan includes a 7-day trial.
-          </p>
-        </div>
-
-        <div className="mt-14 grid gap-6 lg:grid-cols-4">
-          {PLAN_LIST.map((plan) => (
-            <PricingCard key={plan.id} plan={plan} />
-          ))}
-        </div>
-      </section>
+      {/* Pricing teaser pulled until core functionality is fully validated
+          and Stripe is wired back in — see /pricing (now a redirect) and
+          Navbar/Footer for the same change. */}
 
       {/* Final CTA */}
       <section className="bg-soft">

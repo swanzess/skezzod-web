@@ -18,7 +18,6 @@ export function Footer() {
               <h4 className="font-bold text-ink">Product</h4>
               <ul className="mt-3 space-y-2 text-ink/70">
                 <li><Link href="/#features" className="hover:text-accent">Features</Link></li>
-                <li><Link href="/pricing" className="hover:text-accent">Pricing</Link></li>
                 <li><Link href="/check" className="hover:text-accent">Check a message</Link></li>
               </ul>
             </div>

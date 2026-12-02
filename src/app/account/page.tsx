@@ -120,8 +120,11 @@ export default function AccountPage() {
 
         {error && <p className="mt-4 text-sm font-semibold text-danger">{error}</p>}
 
-        <div className="mt-5 flex flex-wrap gap-3">
-          {isPaid(user.plan) ? (
+        {/* Upgrade CTA pulled until core functionality is fully validated and
+            Stripe is wired back in. "Manage billing" stays for the (currently
+            unreachable, since nobody can become paid yet) paid-plan case. */}
+        {isPaid(user.plan) && (
+          <div className="mt-5 flex flex-wrap gap-3">
             <button
               onClick={handlePortal}
               disabled={busy === "portal"}
@@ -129,15 +132,8 @@ export default function AccountPage() {
             >
               {busy === "portal" ? "Opening…" : "Manage billing"}
             </button>
-          ) : (
-            <a
-              href="/pricing"
-              className="rounded-full bg-accent px-5 py-2.5 text-sm font-bold text-bg transition hover:bg-accent/90"
-            >
-              Upgrade plan
-            </a>
-          )}
-        </div>
+          </div>
+        )}
       </div>
 
       <div className="mt-6 rounded-2xl border border-line/70 p-6">
