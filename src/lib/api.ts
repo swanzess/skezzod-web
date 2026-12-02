@@ -27,6 +27,26 @@ export interface LinkIntel {
   risk_score: number;
 }
 
+export type ManipulationDimension =
+  | "fear_induction"
+  | "artificial_urgency"
+  | "false_authority"
+  | "manufactured_scarcity"
+  | "trust_exploitation"
+  | "isolation_tactics";
+
+export interface ManipulationScore {
+  overall: number;
+  fear_induction: number;
+  artificial_urgency: number;
+  false_authority: number;
+  manufactured_scarcity: number;
+  trust_exploitation: number;
+  isolation_tactics: number;
+  dominant_tactic: ManipulationDimension;
+  interpretation: string;
+}
+
 export interface DecodeResponse {
   verdict: Verdict;
   confidence: number;
@@ -40,6 +60,28 @@ export interface DecodeResponse {
   signal_hash: string;
   pattern_signals: string[];
   link_intel?: LinkIntel;
+  manipulation_score?: ManipulationScore;
+  recovery_available: boolean;
+}
+
+// ── Recovery guide ──────────────────────────────────────────────────────
+
+export interface RecoveryStep {
+  step_number: number;
+  title: string;
+  action: string;
+  who_to_contact?: string;
+  phone_or_url?: string;
+  urgency: string; // "immediate" | "today" | "this_week" | "normal"
+}
+
+export interface RecoveryGuide {
+  category: string;
+  headline: string;
+  steps: RecoveryStep[];
+  report_to: string[];
+  estimated_recovery_time: string;
+  key_warning: string;
 }
 
 export interface TrendItem {
@@ -248,6 +290,10 @@ class NerinestAPI {
 
   async getStats(): Promise<StatsResponse> {
     return this.request("/api/v1/intel/stats");
+  }
+
+  async getRecoveryGuide(category: string): Promise<RecoveryGuide> {
+    return this.request(`/api/v1/recovery/${encodeURIComponent(category)}`);
   }
 
   /** Photo/video "is this altered?" check — beta, see DecodeMediaResponse.disclaimer. */
