@@ -43,6 +43,26 @@ export default function LearnPage() {
             Real stories from KrebsOnSecurity, FTC, FBI IC3 and more, summarized daily.
           </p>
         </Link>
+
+        <Link
+          href="/learn/quiz"
+          className="rounded-2xl border border-line/70 p-6 transition hover:border-accent"
+        >
+          <p className="font-display text-xl font-bold text-accent">Spot the Scam →</p>
+          <p className="mt-2 text-sm text-muted">
+            A quick real-or-scam quiz — build your streak across nine real message examples.
+          </p>
+        </Link>
+
+        <Link
+          href="/learn/watch"
+          className="rounded-2xl border border-line/70 p-6 transition hover:border-accent"
+        >
+          <p className="font-display text-xl font-bold text-accent">Watch &amp; Learn →</p>
+          <p className="mt-2 text-sm text-muted">
+            Curated briefings from FTC, FBI, AARP, and CFPB on today&apos;s most active scams.
+          </p>
+        </Link>
       </div>
     </div>
   );

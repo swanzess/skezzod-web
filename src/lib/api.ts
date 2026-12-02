@@ -120,6 +120,20 @@ export interface NewsResponse {
   data_note: string;
 }
 
+// ── Watch & Learn video library ──────────────────────────────────────────
+
+export interface VideoEntry {
+  id: string;
+  source: string;
+  source_color: string;
+  title: string;
+  description: string;
+  duration: string;
+  category: string;
+  is_new: boolean;
+  url: string;
+}
+
 // ── Photo/video deepfake check ──────────────────────────────────────────
 
 export type MediaType = "image" | "video";
@@ -360,6 +374,14 @@ class NerinestAPI {
   /** Today's Learn Hub inoculation lesson — public, no auth required. */
   async getDailyLesson(): Promise<InoculationLesson> {
     return this.request("/api/v1/learn/daily");
+  }
+
+  /** Curated video library (Watch & Learn) — public, no auth required. */
+  async getVideos(category?: string): Promise<VideoEntry[]> {
+    const params = new URLSearchParams();
+    if (category && category !== "All") params.set("category", category);
+    const qs = params.toString();
+    return this.request(`/api/v1/learn/videos${qs ? `?${qs}` : ""}`);
   }
 
   /** Dark-web exposure + the not-yet-available protection categories (see
