@@ -7,6 +7,7 @@ import { useAuth } from "@/context/AuthContext";
 
 const LINKS = [
   { href: "/#features", label: "Features" },
+  { href: "/learn", label: "Learn" },
   // Pricing link pulled until core functionality is fully validated —
   // the /pricing route still exists (redirects to /dashboard) but isn't
   // linked from anywhere in the nav while Stripe is dormant.

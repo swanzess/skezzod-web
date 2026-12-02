@@ -1,0 +1,39 @@
+import Link from "next/link";
+
+export const metadata = {
+  title: "Learn",
+  description: "Daily inoculation lessons and the full scam playbook, built to keep you a step ahead of scammers.",
+};
+
+export default function LearnPage() {
+  return (
+    <div className="mx-auto max-w-5xl px-5 py-16">
+      <h1 className="font-display text-3xl font-bold text-accent">Learn</h1>
+      <p className="mt-1 text-sm text-muted">
+        A few minutes a day builds real resistance to the scams that are working right now.
+      </p>
+
+      <div className="mt-10 grid gap-6 sm:grid-cols-2">
+        <Link
+          href="/learn/daily"
+          className="rounded-2xl border border-line/70 p-6 transition hover:border-accent"
+        >
+          <p className="font-display text-xl font-bold text-accent">Daily Inoculation →</p>
+          <p className="mt-2 text-sm text-muted">
+            A short, five-step lesson on today&apos;s most active scam tactic.
+          </p>
+        </Link>
+
+        <Link
+          href="/learn/playbook"
+          className="rounded-2xl border border-line/70 p-6 transition hover:border-accent"
+        >
+          <p className="font-display text-xl font-bold text-accent">Scam Playbook →</p>
+          <p className="mt-2 text-sm text-muted">
+            Browse how the major scams work, searchable and filterable by category.
+          </p>
+        </Link>
+      </div>
+    </div>
+  );
+}

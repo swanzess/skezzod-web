@@ -119,6 +119,38 @@ export interface CodewordVerifyLogResponse {
   at: string;
 }
 
+// ── Learn hub — daily inoculation lesson ──────────────────────────────────
+
+export interface PsychologicalMechanism {
+  tactic: string;
+  explanation: string;
+}
+
+export interface QuizOption {
+  id: string;
+  text: string;
+  correct: boolean;
+  explanation: string;
+}
+
+export interface InoculationLesson {
+  date: string;
+  threat_category: string;
+  threat_title: string;
+  threat_urgency: string; // critical | high | medium
+  report_count_this_week: number;
+  forewarning: string;
+  why_effective: string;
+  example_message: string;
+  example_red_flags: string[];
+  psychological_mechanisms: PsychologicalMechanism[];
+  immunity_rule: string;
+  immunity_steps: string[];
+  quiz_question: string;
+  quiz_options: QuizOption[];
+  guard_score_reward: number;
+}
+
 // ── Protection summary ────────────────────────────────────────────────────
 
 export interface ProtectionSummaryResponse {
@@ -252,6 +284,11 @@ class NerinestAPI {
       method: "POST",
       body: JSON.stringify({ result, ...(context ? { context } : {}) }),
     });
+  }
+
+  /** Today's Learn Hub inoculation lesson — public, no auth required. */
+  async getDailyLesson(): Promise<InoculationLesson> {
+    return this.request("/api/v1/learn/daily");
   }
 
   /** Dark-web exposure + the not-yet-available protection categories (see
