@@ -267,11 +267,29 @@ export interface ProtectionSummaryResponse {
     exposures_found: number;
     monitored_emails: number;
     monitored_phones: number;
-    last_checked: string;
+    last_checked: string | null;
   };
   credit: { available: false };
   insurance: { available: false };
   financial_accounts: { available: false };
+}
+
+// ── Breach check (powers the dark-web monitoring card above) ──────────────
+
+export interface BreachRecord {
+  name: string;
+  breach_date: string;
+  data_types: string[];
+  is_sensitive: boolean;
+  is_verified: boolean;
+}
+
+export interface BreachCheckResponse {
+  breached: boolean;
+  breach_count: number;
+  breaches: BreachRecord[];
+  scam_risk_increase: string;
+  recommended_actions: string[];
 }
 
 export class ApiError extends Error {
@@ -439,6 +457,15 @@ class NerinestAPI {
    *  fabricate a score or figure for them). */
   async getProtectionSummary(): Promise<ProtectionSummaryResponse> {
     return this.request<ProtectionSummaryResponse>("/api/v1/protection/summary");
+  }
+
+  /** k-anonymity: only a SHA-1 hash of the email is ever sent, never the
+   *  email itself — see src/app/protection/page.tsx for where it's hashed. */
+  async checkEmailBreach(emailHash: string): Promise<BreachCheckResponse> {
+    return this.request<BreachCheckResponse>("/api/v1/breach/check", {
+      method: "POST",
+      body: JSON.stringify({ email_hash: emailHash }),
+    });
   }
 }
 

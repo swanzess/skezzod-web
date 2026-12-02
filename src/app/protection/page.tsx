@@ -20,11 +20,26 @@ function ComingSoonCard({ title, blurb }: { title: string; blurb: string }) {
   );
 }
 
+/** SHA-1 of the lowercased, trimmed email via the browser's native Web
+ *  Crypto — no library needed. The full hash (not just the 5-char
+ *  k-anonymity prefix) goes to our own backend, which is the only place
+ *  that then forwards just the first 5 chars on to HaveIBeenPwned; see
+ *  app/core/breach.py's docstring for the full privacy design. */
+async function sha1Hex(value: string): Promise<string> {
+  const bytes = new TextEncoder().encode(value.trim().toLowerCase());
+  const digest = await crypto.subtle.digest("SHA-1", bytes);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
 export default function ProtectionPage() {
   const router = useRouter();
   const { user, loading } = useAuth();
   const [summary, setSummary] = useState<ProtectionSummaryResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [checking, setChecking] = useState(false);
+  const [checkError, setCheckError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!loading && !user) router.replace("/signin");
@@ -38,11 +53,28 @@ export default function ProtectionPage() {
       .catch((err) => setError(err instanceof Error ? err.message : "Could not load your protection summary."));
   }, [user]);
 
+  async function runBreachCheck() {
+    if (!user?.email) return;
+    setChecking(true);
+    setCheckError(null);
+    try {
+      const hash = await sha1Hex(user.email);
+      await api.checkEmailBreach(hash);
+      const refreshed = await api.getProtectionSummary();
+      setSummary(refreshed);
+    } catch (err) {
+      setCheckError(err instanceof Error ? err.message : "Couldn't run the check right now. Try again shortly.");
+    } finally {
+      setChecking(false);
+    }
+  }
+
   if (loading || !user) {
     return <div className="mx-auto max-w-5xl px-5 py-16 text-sm text-muted">Loading…</div>;
   }
 
   const darkWeb = summary?.dark_web;
+  const hasChecked = !!darkWeb?.last_checked;
 
   return (
     <div className="mx-auto max-w-5xl px-5 py-16">
@@ -77,11 +109,25 @@ export default function ProtectionPage() {
             <p className="mt-1 text-sm text-bg/70">phone numbers monitored</p>
           </div>
         </div>
-        {darkWeb && (
+        {hasChecked ? (
           <p className="mt-5 text-xs text-bg/50">
-            Last checked {new Date(darkWeb.last_checked).toLocaleString()}
+            Last checked {new Date(darkWeb!.last_checked as string).toLocaleString()}
           </p>
+        ) : (
+          darkWeb && (
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <button
+                onClick={runBreachCheck}
+                disabled={checking}
+                className="rounded-full bg-bg px-4 py-2 text-xs font-bold text-accent transition hover:bg-bg/90 disabled:opacity-60"
+              >
+                {checking ? "Checking…" : "Run a free dark web check"}
+              </button>
+              <p className="text-xs text-bg/60">No check run yet — we only need your sign-in email.</p>
+            </div>
+          )
         )}
+        {checkError && <p className="mt-3 text-xs font-semibold text-bg">{checkError}</p>}
       </div>
 
       <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
