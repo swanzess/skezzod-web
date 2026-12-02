@@ -23,10 +23,15 @@
      tokens, but follows the same accent/soft pairing pattern so error and
      flagged-content banners stay on-system in both color schemes. */
   --danger-soft: #fbe4e6;
+
+  color-scheme: light;
 }
 
+/* System preference ("Follow device" — the default, no explicit choice
+   made yet). Skipped entirely once the user has explicitly chosen light
+   via the Settings section, so an explicit choice always wins over the OS. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #101d26;
     --surface: #192b36;
     --ink: #edf5f7;
@@ -37,7 +42,29 @@
     --danger: #ff9a9f;
 
     --danger-soft: #3a2228;
+
+    color-scheme: dark;
   }
+}
+
+/* Explicit dark choice from the Settings section (src/context/ThemeContext.tsx)
+   — applies regardless of the OS/browser preference. Same values as the
+   media-query block above; kept duplicated rather than merged because CSS
+   has no way to combine a media query and a plain attribute selector into
+   one rule without repeating the declarations. */
+:root[data-theme="dark"] {
+  --bg: #101d26;
+  --surface: #192b36;
+  --ink: #edf5f7;
+  --muted: #b2c3cc;
+  --line: #344955;
+  --accent: #64d9bd;
+  --soft: #203e3c;
+  --danger: #ff9a9f;
+
+  --danger-soft: #3a2228;
+
+  color-scheme: dark;
 }
 
 @theme inline {

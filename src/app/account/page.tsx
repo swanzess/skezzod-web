@@ -4,10 +4,17 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
+import { useThemeMode, ThemeMode } from "@/context/ThemeContext";
 import { billingService } from "@/lib/billing";
 import { PLANS, isPaid } from "@/lib/plans";
 import { TwoFactorSettings } from "@/components/TwoFactorSettings";
 import { authService, getValidToken } from "@/lib/auth";
+
+const DISPLAY_MODES: { value: ThemeMode; label: string }[] = [
+  { value: "light", label: "Light" },
+  { value: "dark", label: "Dark" },
+  { value: "system", label: "Follow device" },
+];
 
 function AutoProtectToggle({
   label,
@@ -52,6 +59,7 @@ function AutoProtectToggle({
 export default function AccountPage() {
   const router = useRouter();
   const { user, loading, signOut, refreshProfile } = useAuth();
+  const { mode, setMode } = useThemeMode();
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [autoProtectError, setAutoProtectError] = useState<string | null>(null);
@@ -111,6 +119,25 @@ export default function AccountPage() {
         <p className="text-xs font-bold uppercase tracking-wide text-muted">Signed in as</p>
         <p className="mt-1 font-semibold text-ink">{user.name}</p>
         <p className="text-sm text-muted">{user.email}</p>
+      </div>
+
+      <div className="mt-6 rounded-2xl border border-line/70 p-6">
+        <p className="text-xs font-bold uppercase tracking-wide text-muted">Display</p>
+        <p className="mt-1 text-sm text-muted">Choose how NeriNest looks on this device.</p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {DISPLAY_MODES.map((m) => (
+            <button
+              key={m.value}
+              onClick={() => setMode(m.value)}
+              aria-pressed={mode === m.value}
+              className={`rounded-full px-4 py-1.5 text-sm font-bold transition ${
+                mode === m.value ? "bg-accent text-bg" : "bg-soft/30 text-ink/70 hover:bg-soft/50"
+              }`}
+            >
+              {m.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="mt-6 rounded-2xl border border-line/70 p-6">
