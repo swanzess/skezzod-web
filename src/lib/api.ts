@@ -292,6 +292,137 @@ export interface BreachCheckResponse {
   recommended_actions: string[];
 }
 
+// ── Digital vault (v3.4) ───────────────────────────────────────────────────
+
+export type VaultCategory = "password" | "identity" | "financial" | "note" | "emergency" | "recovery";
+
+export interface VaultItemSummary {
+  id: string;
+  category: VaultCategory;
+  label: string;
+  updated_at: string;
+}
+
+export interface VaultItemDetail extends VaultItemSummary {
+  value: string;
+}
+
+export interface VaultItemListResponse {
+  items: VaultItemSummary[];
+}
+
+export interface VaultItemWriteResponse {
+  id: string;
+  updated_at: string;
+}
+
+// ── Trusted family circle + emergency vault access (v3.4) ─────────────────
+
+export interface CircleMember {
+  uid: string;
+  name: string;
+  connected_at: string;
+}
+
+export interface CircleInviteCreateResponse {
+  code: string;
+  expires_at: string;
+}
+
+export interface CircleInviteAcceptResponse {
+  connected: boolean;
+  member: CircleMember | null;
+}
+
+export interface CircleMemberListResponse {
+  members: CircleMember[];
+  pending_invite_code: string | null;
+  pending_invite_expires_at: string | null;
+}
+
+export type VaultAccessStatus = "pending" | "approved" | "denied";
+
+export interface VaultAccessRequestItem {
+  id: string;
+  requester_uid: string;
+  requester_name: string;
+  owner_uid: string;
+  status: VaultAccessStatus;
+  reason: string | null;
+  created_at: string;
+  decided_at: string | null;
+}
+
+export interface VaultAccessRequestListResponse {
+  requests: VaultAccessRequestItem[];
+}
+
+// ── Check history (v3.4) ───────────────────────────────────────────────────
+
+export type HistoryKind = "message" | "media" | "phone";
+
+export interface HistoryItem {
+  id: string;
+  kind: HistoryKind;
+  verdict: string;
+  summary: string;
+  created_at: string;
+}
+
+export interface HistoryListResponse {
+  items: HistoryItem[];
+}
+
+export interface HistoryLogResponse {
+  id: string;
+  created_at: string;
+}
+
+export interface HistoryClearResponse {
+  cleared: number;
+}
+
+// ── Safety toolkit preferences (v3.4) ──────────────────────────────────────
+
+export type ToolkitLanguage = "en" | "es" | "fr";
+
+export interface ToolkitPreferences {
+  easy_read: boolean;
+  language: ToolkitLanguage;
+  alert_categories: string[];
+  safety_checklist: Record<string, boolean>;
+  family_phrase_ack: boolean;
+}
+
+export interface ToolkitPreferencesUpdate {
+  easy_read?: boolean;
+  language?: ToolkitLanguage;
+  alert_categories?: string[];
+  safety_checklist?: Record<string, boolean>;
+  family_phrase_ack?: boolean;
+}
+
+// ── Scam alert feed (Personalized threat alerts) ───────────────────────────
+
+export interface AlertItem {
+  alert_id: string;
+  title: string;
+  body: string;
+  category: string;
+  region: string | null;
+  report_count: number;
+  created_at: string;
+  severity: "low" | "medium" | "high" | "critical";
+  source?: string | null;
+  source_url?: string | null;
+}
+
+export interface AlertFeedResponse {
+  alerts: AlertItem[];
+  total: number;
+  generated_at: string;
+}
+
 export class ApiError extends Error {
   status: number;
   constructor(status: number, message: string) {
@@ -466,6 +597,118 @@ class NerinestAPI {
       method: "POST",
       body: JSON.stringify({ email_hash: emailHash }),
     });
+  }
+
+  // ── Digital vault ─────────────────────────────────────────────────────
+
+  async listVaultItems(): Promise<VaultItemListResponse> {
+    return this.request("/api/v1/vault/items");
+  }
+
+  async createVaultItem(category: VaultCategory, label: string, value: string): Promise<VaultItemWriteResponse> {
+    return this.request("/api/v1/vault/items", {
+      method: "POST",
+      body: JSON.stringify({ category, label, value }),
+    });
+  }
+
+  async getVaultItem(id: string): Promise<VaultItemDetail> {
+    return this.request(`/api/v1/vault/items/${encodeURIComponent(id)}`);
+  }
+
+  async updateVaultItem(id: string, patch: { label?: string; value?: string }): Promise<VaultItemWriteResponse> {
+    return this.request(`/api/v1/vault/items/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      body: JSON.stringify(patch),
+    });
+  }
+
+  async deleteVaultItem(id: string): Promise<{ deleted: boolean }> {
+    return this.request(`/api/v1/vault/items/${encodeURIComponent(id)}`, { method: "DELETE" });
+  }
+
+  // ── Trusted family circle + emergency vault access ──────────────────────
+
+  async createCircleInvite(): Promise<CircleInviteCreateResponse> {
+    return this.request("/api/v1/circle/invite", { method: "POST" });
+  }
+
+  async acceptCircleInvite(code: string): Promise<CircleInviteAcceptResponse> {
+    return this.request("/api/v1/circle/accept", {
+      method: "POST",
+      body: JSON.stringify({ code }),
+    });
+  }
+
+  async listCircleMembers(): Promise<CircleMemberListResponse> {
+    return this.request("/api/v1/circle/members");
+  }
+
+  async removeCircleMember(memberUid: string): Promise<{ removed: boolean }> {
+    return this.request(`/api/v1/circle/members/${encodeURIComponent(memberUid)}`, { method: "DELETE" });
+  }
+
+  async requestVaultAccess(ownerUid: string, reason?: string): Promise<VaultAccessRequestItem> {
+    return this.request("/api/v1/circle/vault-access/request", {
+      method: "POST",
+      body: JSON.stringify({ owner_uid: ownerUid, ...(reason ? { reason } : {}) }),
+    });
+  }
+
+  async listIncomingVaultAccessRequests(): Promise<VaultAccessRequestListResponse> {
+    return this.request("/api/v1/circle/vault-access/requests");
+  }
+
+  async listSentVaultAccessRequests(): Promise<VaultAccessRequestListResponse> {
+    return this.request("/api/v1/circle/vault-access/sent");
+  }
+
+  async decideVaultAccessRequest(reqId: string, approve: boolean): Promise<VaultAccessRequestItem> {
+    return this.request(`/api/v1/circle/vault-access/${encodeURIComponent(reqId)}/decide`, {
+      method: "POST",
+      body: JSON.stringify({ approve }),
+    });
+  }
+
+  // ── Check history ────────────────────────────────────────────────────────
+
+  async logHistory(kind: HistoryKind, verdict: string, summary: string): Promise<HistoryLogResponse> {
+    return this.request("/api/v1/history/log", {
+      method: "POST",
+      body: JSON.stringify({ kind, verdict, summary }),
+    });
+  }
+
+  async listHistory(limit = 50): Promise<HistoryListResponse> {
+    return this.request(`/api/v1/history?limit=${limit}`);
+  }
+
+  async deleteHistoryEntry(id: string): Promise<HistoryClearResponse> {
+    return this.request(`/api/v1/history/${encodeURIComponent(id)}`, { method: "DELETE" });
+  }
+
+  async clearHistory(): Promise<HistoryClearResponse> {
+    return this.request("/api/v1/history", { method: "DELETE" });
+  }
+
+  // ── Safety toolkit preferences ────────────────────────────────────────────
+
+  async getToolkitPreferences(): Promise<ToolkitPreferences> {
+    return this.request("/api/v1/toolkit/preferences");
+  }
+
+  async updateToolkitPreferences(patch: ToolkitPreferencesUpdate): Promise<ToolkitPreferences> {
+    return this.request("/api/v1/toolkit/preferences", {
+      method: "PATCH",
+      body: JSON.stringify(patch),
+    });
+  }
+
+  // ── Personalized threat alerts ───────────────────────────────────────────
+
+  /** Public community/curated alert feed — no auth required. */
+  async getAlertFeed(limit = 10): Promise<AlertFeedResponse> {
+    return this.request(`/api/v1/alerts/feed?limit=${limit}`);
   }
 }
 

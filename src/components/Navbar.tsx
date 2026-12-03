@@ -23,6 +23,10 @@ const APP_LINKS = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/check", label: "Check" },
   { href: "/protection", label: "Protection" },
+  { href: "/vault", label: "Vault" },
+  { href: "/family", label: "Family" },
+  { href: "/history", label: "History" },
+  { href: "/toolkit", label: "Toolkit" },
   { href: "/learn", label: "Learn" },
   { href: "/intel", label: "Intel" },
 ];
@@ -38,7 +42,7 @@ export function Navbar() {
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
         <Logo height={28} href={signedIn ? "/dashboard" : "/"} />
 
-        <div className="hidden items-center gap-6 md:flex">
+        <div className="hidden flex-wrap items-center gap-x-4 gap-y-1 lg:flex">
           {links.map((l) => (
             <Link
               key={l.href}
@@ -50,7 +54,7 @@ export function Navbar() {
           ))}
         </div>
 
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-3 lg:flex">
           {signedIn ? (
             <NavAccountActions onNavigate={() => setOpen(false)} />
           ) : (
@@ -72,7 +76,7 @@ export function Navbar() {
         </div>
 
         <button
-          className="flex h-9 w-9 flex-col items-center justify-center gap-1.5 md:hidden"
+          className="flex h-9 w-9 flex-col items-center justify-center gap-1.5 lg:hidden"
           aria-label="Toggle menu"
           onClick={() => setOpen((v) => !v)}
         >
@@ -83,7 +87,7 @@ export function Navbar() {
       </nav>
 
       {open && (
-        <div className="flex flex-col gap-1 border-t border-line/60 bg-surface px-5 py-4 md:hidden">
+        <div className="flex flex-col gap-1 border-t border-line/60 bg-surface px-5 py-4 lg:hidden">
           {links.map((l) => (
             <Link key={l.href} href={l.href} className="py-2 text-sm font-semibold" onClick={() => setOpen(false)}>
               {l.label}

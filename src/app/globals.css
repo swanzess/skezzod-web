@@ -88,3 +88,18 @@ body {
   color: var(--ink);
   font-family: var(--font-sans);
 }
+
+/* Easy-read mode (src/context/ToolkitContext.tsx, toolkit.easy_read) — a
+   larger base type scale and roomier line height across the whole app, not
+   just the toolkit pages themselves. Kept as a plain attribute + bump
+   rather than a parallel font-size system so every existing text-sm/text-xs
+   class scales with it for free. */
+:root[data-easy-read] {
+  font-size: 19px;
+  line-height: 1.65;
+}
+
+:root[data-easy-read] button,
+:root[data-easy-read] a.rounded-full {
+  min-height: 48px;
+}

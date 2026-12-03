@@ -44,6 +44,17 @@ function saveMediaVerdict(payload: unknown) {
   }
 }
 
+/** Fire-and-forget: logs a check's outcome to /history AFTER a verdict is
+ *  already in hand. Never sends the raw message/photo/number — only a
+ *  short, already-derived summary (the verdict's own summary text, flagged
+ *  artifacts, or a risk label), same "stateless checker, client logs after"
+ *  pattern this app already uses for breach-check-then-refresh-summary. A
+ *  failure here never surfaces to the user — history is a convenience on
+ *  top of the check, not a condition of it. */
+function logHistory(kind: "message" | "media" | "phone", verdict: string, summary: string) {
+  void api.logHistory(kind, verdict, summary.slice(0, 200)).catch(() => {});
+}
+
 export default function CheckPage() {
   const router = useRouter();
   const { user, loading } = useAuth();
@@ -77,6 +88,7 @@ export default function CheckPage() {
     try {
       const res = await api.decode({ content: content.trim(), input_type: "text" });
       setResult(res);
+      logHistory("message", res.verdict, res.summary || res.category);
     } catch (err) {
       if (err instanceof ApiError && err.status === 429) {
         setMsgError(err.message);
@@ -101,6 +113,13 @@ export default function CheckPage() {
         media_ref,
       });
       saveMediaVerdict(res);
+      logHistory(
+        "media",
+        res.verdict,
+        res.flagged_artifacts.length > 0
+          ? `${mediaType} — ${res.flagged_artifacts.join(", ")}`
+          : `${mediaType} — no artifacts flagged`,
+      );
       router.push("/check/deepfake-verdict");
     } catch (err) {
       if (err instanceof ApiError && err.status === 429) {
@@ -122,6 +141,7 @@ export default function CheckPage() {
     try {
       const res = await api.lookupPhone(phone.trim());
       setPhoneResult(res);
+      logHistory("phone", res.risk_level.toUpperCase(), res.common_label ?? "Phone number check");
     } catch (err) {
       if (err instanceof ApiError && err.status === 429) {
         setPhoneError(err.message);

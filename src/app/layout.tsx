@@ -3,6 +3,7 @@ import Script from "next/script";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { ThemeProvider } from "@/context/ThemeContext";
+import { ToolkitProvider } from "@/context/ToolkitContext";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 
@@ -42,9 +43,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </Script>
         <AuthProvider>
           <ThemeProvider>
-            <Navbar />
-            <main className="flex-1">{children}</main>
-            <Footer />
+            <ToolkitProvider>
+              <Navbar />
+              <main className="flex-1">{children}</main>
+              <Footer />
+            </ToolkitProvider>
           </ThemeProvider>
         </AuthProvider>
       </body>
