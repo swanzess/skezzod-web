@@ -656,6 +656,93 @@ export interface ReportingDirectoryResponse {
   disclaimer: string;
 }
 
+// ── Incident timeline & evidence (Phase 2, Milestone 2.2) ─────────────────
+// A person's own, editable record of one scam/fraud episode — distinct
+// from check history (what was checked) and from the AI-generated recovery
+// guides (general advice for a category). Foundation for Milestone 2.3's
+// recovery checklist/progress and incident report export.
+
+export type IncidentStatus = "active" | "resolved" | "archived";
+
+export type IncidentTimelineEventKind =
+  | "first_contact"
+  | "suspicious_noticed"
+  | "info_shared"
+  | "money_sent"
+  | "account_compromised"
+  | "discovered_scam"
+  | "reported"
+  | "account_secured"
+  | "follow_up"
+  | "other";
+
+export type IncidentEvidenceKind = "note" | "screenshot" | "document" | "link" | "other";
+
+export interface IncidentSummary {
+  id: string;
+  category: string;
+  title: string;
+  status: IncidentStatus;
+  created_at: string;
+  updated_at: string;
+  event_count: number;
+  evidence_count: number;
+}
+
+export interface IncidentDetail {
+  id: string;
+  category: string;
+  title: string;
+  status: IncidentStatus;
+  summary?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface IncidentListResponse {
+  incidents: IncidentSummary[];
+}
+
+export interface IncidentWriteResponse {
+  id: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface IncidentTimelineEvent {
+  id: string;
+  incident_id: string;
+  occurred_at: string;
+  kind: IncidentTimelineEventKind;
+  title: string;
+  description?: string | null;
+  created_at: string;
+}
+
+export interface IncidentTimelineListResponse {
+  events: IncidentTimelineEvent[];
+}
+
+export interface IncidentEvidenceItem {
+  id: string;
+  incident_id: string;
+  kind: IncidentEvidenceKind;
+  title: string;
+  description?: string | null;
+  external_url?: string | null;
+  filename?: string | null;
+  has_attachment: boolean;
+  created_at: string;
+}
+
+export interface IncidentEvidenceDetail extends IncidentEvidenceItem {
+  content_base64?: string | null;
+}
+
+export interface IncidentEvidenceListResponse {
+  evidence: IncidentEvidenceItem[];
+}
+
 // ── Device/account security checkups + Passkey readiness (item F) ────────
 // Same shape and auth posture as NeriNest Verify above: an ordinary
 // signed-in toolkit route, no NeriNest-authored verdict, just a checklist
@@ -975,6 +1062,87 @@ class NerinestAPI {
   // ── Reporting & Contacts directory (v3.7, Phase 2, Milestone 2.1) ───────
   async getReportingDirectory(): Promise<ReportingDirectoryResponse> {
     return this.request<ReportingDirectoryResponse>("/api/v1/reporting-directory");
+  }
+
+  // ── Incident timeline & evidence (v3.7, Phase 2, Milestone 2.2) ─────────
+  async listIncidents(): Promise<IncidentListResponse> {
+    return this.request<IncidentListResponse>("/api/v1/incidents");
+  }
+
+  async createIncident(category: string, title: string, summary?: string): Promise<IncidentWriteResponse> {
+    return this.request<IncidentWriteResponse>("/api/v1/incidents", {
+      method: "POST",
+      body: JSON.stringify({ category, title, summary: summary || undefined }),
+    });
+  }
+
+  async getIncident(id: string): Promise<IncidentDetail> {
+    return this.request<IncidentDetail>(`/api/v1/incidents/${encodeURIComponent(id)}`);
+  }
+
+  async updateIncident(
+    id: string,
+    patch: { title?: string; summary?: string; status?: IncidentStatus; category?: string },
+  ): Promise<IncidentWriteResponse> {
+    return this.request<IncidentWriteResponse>(`/api/v1/incidents/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      body: JSON.stringify(patch),
+    });
+  }
+
+  async deleteIncident(id: string): Promise<{ deleted: boolean }> {
+    return this.request(`/api/v1/incidents/${encodeURIComponent(id)}`, { method: "DELETE" });
+  }
+
+  async listIncidentEvents(incidentId: string): Promise<IncidentTimelineListResponse> {
+    return this.request<IncidentTimelineListResponse>(`/api/v1/incidents/${encodeURIComponent(incidentId)}/events`);
+  }
+
+  async createIncidentEvent(
+    incidentId: string,
+    body: { occurred_at: string; kind: IncidentTimelineEventKind; title: string; description?: string },
+  ): Promise<IncidentTimelineEvent> {
+    return this.request<IncidentTimelineEvent>(`/api/v1/incidents/${encodeURIComponent(incidentId)}/events`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    });
+  }
+
+  async deleteIncidentEvent(incidentId: string, eventId: string): Promise<{ deleted: boolean }> {
+    return this.request(
+      `/api/v1/incidents/${encodeURIComponent(incidentId)}/events/${encodeURIComponent(eventId)}`,
+      { method: "DELETE" },
+    );
+  }
+
+  async listIncidentEvidence(incidentId: string): Promise<IncidentEvidenceListResponse> {
+    return this.request<IncidentEvidenceListResponse>(`/api/v1/incidents/${encodeURIComponent(incidentId)}/evidence`);
+  }
+
+  async createIncidentEvidence(
+    incidentId: string,
+    body: {
+      kind: IncidentEvidenceKind; title: string; description?: string; external_url?: string;
+      filename?: string; content_base64?: string;
+    },
+  ): Promise<IncidentEvidenceItem> {
+    return this.request<IncidentEvidenceItem>(`/api/v1/incidents/${encodeURIComponent(incidentId)}/evidence`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    });
+  }
+
+  async getIncidentEvidence(incidentId: string, evidenceId: string): Promise<IncidentEvidenceDetail> {
+    return this.request<IncidentEvidenceDetail>(
+      `/api/v1/incidents/${encodeURIComponent(incidentId)}/evidence/${encodeURIComponent(evidenceId)}`,
+    );
+  }
+
+  async deleteIncidentEvidence(incidentId: string, evidenceId: string): Promise<{ deleted: boolean }> {
+    return this.request(
+      `/api/v1/incidents/${encodeURIComponent(incidentId)}/evidence/${encodeURIComponent(evidenceId)}`,
+      { method: "DELETE" },
+    );
   }
 
   async getRoadmap(): Promise<RoadmapResponse> {

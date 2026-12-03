@@ -13,6 +13,7 @@ const FEATURES: { href: string; title: string; blurb: string; status?: string }[
   { href: "/guide", title: "NeriNest Guide", blurb: "Ask questions about a verdict you already have, or what to do next — a conversational companion, not a new verdict." },
   { href: "/privacy-receipt", title: "Privacy Receipt", blurb: "What actually happens to your data, feature by feature — written from the code, not a legal template." },
   { href: "/reporting-directory", title: "Reporting & Contacts", blurb: "Real, fact-checked official resources — where to report a scam, get free help, or protect your credit afterward." },
+  { href: "/incidents", title: "Incident timeline & evidence", blurb: "Keep what happened, in order, and any notes, screenshots, or links you want to hold onto — all in one private place." },
   { href: "/trust-center", title: "Trust Center", blurb: "How detection actually works, what we don't claim, and real service status." },
   { href: "/checkups", title: "Security checkups", blurb: "Device safety, privacy, remote access, travel, subscriptions, and passkey readiness — advisory checklists you check off yourself." },
   { href: "/redaction-preview", title: "Redaction preview", blurb: "Paste in text you're about to share and see what it might be exposing, before you send it." },
