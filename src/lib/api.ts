@@ -558,6 +558,54 @@ export interface PrivacyReceiptResponse {
   disclaimer: string;
 }
 
+// ── Trust Center (item G, Milestone 1.11) — public, same reasoning as
+// Privacy Receipt above.
+
+export interface TrustCenterSection {
+  section_id: string;
+  title: string;
+  body: string;
+  related_internal_route?: string | null;
+}
+
+export interface TrustCenterResponse {
+  sections: TrustCenterSection[];
+  disclaimer: string;
+}
+
+export interface RoadmapPhase {
+  phase_id: string;
+  name: string;
+  status: "in_progress" | "planned";
+  items: string[];
+}
+
+export interface RoadmapResponse {
+  phases: RoadmapPhase[];
+}
+
+export interface GlossaryTerm {
+  term: string;
+  definition: string;
+}
+
+export interface GlossaryResponse {
+  terms: GlossaryTerm[];
+  disclaimer: string;
+}
+
+export interface ServiceStatusItem {
+  name: string;
+  status: string;
+  note: string;
+}
+
+export interface ServiceStatusResponse {
+  items: ServiceStatusItem[];
+  last_reviewed: string;
+  disclaimer: string;
+}
+
 export type CheckerRiskLevel = "very_low" | "low" | "moderate" | "high" | "critical";
 
 export interface CheckerEvidenceItem {
@@ -785,6 +833,23 @@ class NerinestAPI {
   // ── NeriNest Privacy Receipt (v3.6, item 3) ─────────────────────────────
   async getPrivacyReceipt(): Promise<PrivacyReceiptResponse> {
     return this.request<PrivacyReceiptResponse>("/api/v1/privacy-receipt");
+  }
+
+  // ── Trust Center (v3.6, item G) ─────────────────────────────────────────
+  async getTrustCenter(): Promise<TrustCenterResponse> {
+    return this.request<TrustCenterResponse>("/api/v1/trust-center");
+  }
+
+  async getRoadmap(): Promise<RoadmapResponse> {
+    return this.request<RoadmapResponse>("/api/v1/trust-center/roadmap");
+  }
+
+  async getGlossary(): Promise<GlossaryResponse> {
+    return this.request<GlossaryResponse>("/api/v1/trust-center/glossary");
+  }
+
+  async getServiceStatus(): Promise<ServiceStatusResponse> {
+    return this.request<ServiceStatusResponse>("/api/v1/trust-center/service-status");
   }
 
   /** Sets (or replaces) the family's shared verification code word. */
