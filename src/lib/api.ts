@@ -459,6 +459,40 @@ export interface SafetyAssistScenario extends SafetyAssistScenarioSummary {
   disclaimer: string;
 }
 
+// ── NeriNest Verify ──────────────────────────────────────────────────────
+// Opposite of a checker on purpose: never a NeriNest-authored verdict, just
+// a checklist of actions the person takes themselves, pointing at real
+// official resources. Ordinary signed-in toolkit route (no "free, no
+// registration barrier" requirement here — that's specific to Safety
+// Assist, item 4) — request() attaches the auth header same as any other
+// authenticated call.
+
+export type VerifyLinkKind = "internal_route" | "external_url";
+
+export interface VerifyResource {
+  label: string;
+  kind: VerifyLinkKind;
+  target: string;
+}
+
+export interface VerifyChecklistItem {
+  step_number: number;
+  instruction: string;
+  why?: string | null;
+}
+
+export interface VerifyGuideSummary {
+  guide_id: string;
+  title: string;
+  situation: string;
+}
+
+export interface VerifyGuide extends VerifyGuideSummary {
+  checklist: VerifyChecklistItem[];
+  resources: VerifyResource[];
+  disclaimer: string;
+}
+
 export type CheckerRiskLevel = "very_low" | "low" | "moderate" | "high" | "critical";
 
 export interface CheckerEvidenceItem {
@@ -657,6 +691,16 @@ class NerinestAPI {
     return this.request<SafetyAssistScenario>(
       `/api/v1/safety-assist/scenarios/${encodeURIComponent(scenarioId)}`
     );
+  }
+
+  // ── NeriNest Verify (v3.5) ──────────────────────────────────────────────
+  async listVerifyGuides(): Promise<VerifyGuideSummary[]> {
+    const res = await this.request<{ guides: VerifyGuideSummary[] }>("/api/v1/verify/guides");
+    return res.guides;
+  }
+
+  async getVerifyGuide(guideId: string): Promise<VerifyGuide> {
+    return this.request<VerifyGuide>(`/api/v1/verify/guides/${encodeURIComponent(guideId)}`);
   }
 
   /** Sets (or replaces) the family's shared verification code word. */

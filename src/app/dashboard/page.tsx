@@ -99,6 +99,7 @@ export default function DashboardPage() {
           <IconTile href="/check" icon={<BareShieldIcon size={22} />} title="Phone lookup" description="Investigate an unknown number" />
           <IconTile href="/safety-assist" icon={<BareShieldIcon size={22} />} title="Safety Assist" description="Something feels wrong right now? Get guidance" />
           <IconTile href="/check-center" icon={<BareShieldIcon size={22} />} title="Advanced Check Center" description="QR codes, stores, brands, payments" />
+          <IconTile href="/verify" icon={<BareShieldIcon size={22} />} title="Verify" description="Checklist to verify something yourself" />
           <IconTile href="/family" icon={<FamilyIcon size={22} />} title="Family circle" description="Connect trusted people" />
           <IconTile href="/vault" icon={<VaultIcon size={22} />} title="Vault" description="Your encrypted safe" />
           <IconTile href="/learn" icon={<LearnIcon size={22} />} title="Learn" description="Daily lessons & the playbook" />
