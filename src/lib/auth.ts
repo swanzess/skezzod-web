@@ -31,6 +31,8 @@ function friendlyError(msg: string): string {
   if (msg.includes("TOO_MANY_ATTEMPTS")) return "Too many attempts. Please try again later.";
   if (msg.includes("WEAK_PASSWORD")) return "Password must be at least 6 characters.";
   if (msg.includes("INVALID_IDP_RESPONSE")) return "Google sign-in didn't go through. Please try again.";
+  if (msg.includes("CREDENTIAL_TOO_OLD_LOGIN_AGAIN")) return "For your security, please sign out and back in, then try again.";
+  if (msg.includes("USER_NOT_FOUND")) return "Session expired. Please sign in again.";
   return "Something went wrong. Please try again.";
 }
 
@@ -242,6 +244,36 @@ export const authService = {
 
   async sendPasswordReset(email: string) {
     await fbRequest("sendOobCode", { requestType: "PASSWORD_RESET", email });
+  },
+
+  /**
+   * Change the signed-in user's password directly (Account settings),
+   * distinct from sendPasswordReset's email-a-link flow used when signed
+   * out. Re-authenticates with the current password first — Identity
+   * Toolkit requires a *fresh* idToken to accept a password change, and
+   * this also doubles as verifying the current password is right before
+   * changing it. Returns the new session (old refresh tokens are
+   * invalidated by a password change); caller must saveSession() it.
+   */
+  async changePassword(email: string, currentPassword: string, newPassword: string) {
+    const reauth = await fbRequest("signInWithPassword", { email, password: currentPassword });
+    const updated = await fbRequest("update", { idToken: reauth.idToken, password: newPassword });
+    return {
+      token: updated.idToken as string,
+      refreshToken: updated.refreshToken as string | undefined,
+      expiresIn: Number(updated.expiresIn) || 3600,
+    };
+  },
+
+  /**
+   * Starts an email change (Account settings). Firebase's
+   * VERIFY_AND_CHANGE_EMAIL flow emails a confirmation link to the NEW
+   * address — the email on the account doesn't actually change until
+   * that link is clicked, so this never silently locks someone out of
+   * their own account with a typo'd address.
+   */
+  async requestEmailChange(idToken: string, newEmail: string) {
+    await fbRequest("sendOobCode", { requestType: "VERIFY_AND_CHANGE_EMAIL", idToken, newEmail });
   },
 
   async signOut() {

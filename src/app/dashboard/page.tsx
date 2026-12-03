@@ -69,16 +69,18 @@ export default function DashboardPage() {
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <StatCard eyebrow="Your plan" value={plan.name} caption="Manage plan →" />
+        <StatCard eyebrow="Your plan" value={plan.name} caption="Manage plan →" href="/account" />
         <StatCard
           eyebrow="Checks logged"
           value={history ? history.length.toLocaleString() : "—"}
-          caption="In your history"
+          caption="View history →"
+          href="/history"
         />
         <StatCard
           eyebrow="Protection setup"
           value={monitoring === null ? "—" : monitoring ? "Active" : "Review"}
           caption="View available controls →"
+          href="/protection"
         />
       </div>
 

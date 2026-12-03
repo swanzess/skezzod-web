@@ -8,7 +8,7 @@ import { useThemeMode, ThemeMode } from "@/context/ThemeContext";
 import { billingService } from "@/lib/billing";
 import { PLANS, isPaid } from "@/lib/plans";
 import { TwoFactorSettings } from "@/components/TwoFactorSettings";
-import { authService, getValidToken } from "@/lib/auth";
+import { authService, getValidToken, saveSession } from "@/lib/auth";
 import { SettingRow } from "@/components/SettingRow";
 
 const DISPLAY_MODES: { value: ThemeMode; label: string }[] = [
@@ -16,6 +16,211 @@ const DISPLAY_MODES: { value: ThemeMode; label: string }[] = [
   { value: "dark", label: "Dark" },
   { value: "system", label: "Follow device" },
 ];
+
+function ChangePasswordForm({ email }: { email: string }) {
+  const [open, setOpen] = useState(false);
+  const [current, setCurrent] = useState("");
+  const [next, setNext] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState(false);
+
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    if (next.length < 6) {
+      setError("New password must be at least 6 characters.");
+      return;
+    }
+    if (next !== confirm) {
+      setError("New passwords don't match.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const session = await authService.changePassword(email, current, next);
+      await saveSession(session.token, session.refreshToken, session.expiresIn);
+      setDone(true);
+      setCurrent("");
+      setNext("");
+      setConfirm("");
+      setOpen(false);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not change your password.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (!open) {
+    return (
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="font-semibold text-ink">Password</p>
+          {done ? (
+            <p className="text-sm text-accent">Password changed.</p>
+          ) : (
+            <p className="text-sm text-muted">••••••••</p>
+          )}
+        </div>
+        <button
+          onClick={() => {
+            setOpen(true);
+            setDone(false);
+          }}
+          className="text-sm font-semibold text-accent"
+        >
+          Change password
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={onSubmit} className="flex flex-col gap-3">
+      <p className="font-semibold text-ink">Change password</p>
+      <input
+        type="password"
+        required
+        autoComplete="current-password"
+        placeholder="Current password"
+        value={current}
+        onChange={(e) => setCurrent(e.target.value)}
+        className="rounded-xl border border-line px-4 py-2.5 text-sm focus:border-accent focus:outline-none"
+      />
+      <input
+        type="password"
+        required
+        autoComplete="new-password"
+        placeholder="New password"
+        value={next}
+        onChange={(e) => setNext(e.target.value)}
+        className="rounded-xl border border-line px-4 py-2.5 text-sm focus:border-accent focus:outline-none"
+      />
+      <input
+        type="password"
+        required
+        autoComplete="new-password"
+        placeholder="Confirm new password"
+        value={confirm}
+        onChange={(e) => setConfirm(e.target.value)}
+        className="rounded-xl border border-line px-4 py-2.5 text-sm focus:border-accent focus:outline-none"
+      />
+      {error && <p className="text-sm font-semibold text-danger">{error}</p>}
+      <div className="flex gap-3">
+        <button
+          type="submit"
+          disabled={busy}
+          className="rounded-full bg-accent px-5 py-2.5 text-sm font-bold text-bg transition hover:bg-accent/90 disabled:opacity-60"
+        >
+          {busy ? "Saving…" : "Save new password"}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setOpen(false);
+            setError(null);
+          }}
+          className="text-sm font-semibold text-muted hover:text-ink"
+        >
+          Cancel
+        </button>
+      </div>
+    </form>
+  );
+}
+
+function ChangeEmailForm({ currentEmail }: { currentEmail: string }) {
+  const [open, setOpen] = useState(false);
+  const [newEmail, setNewEmail] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [sent, setSent] = useState(false);
+
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    if (!newEmail.trim() || newEmail.trim() === currentEmail) {
+      setError("Enter a different email address.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const token = await getValidToken();
+      if (!token) throw new Error("Session expired. Please sign in again.");
+      await authService.requestEmailChange(token, newEmail.trim());
+      setSent(true);
+      setOpen(false);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not start the email change.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (!open) {
+    return (
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="font-semibold text-ink">Email address</p>
+          {sent ? (
+            <p className="text-sm text-accent">Check {newEmail} for a link to confirm the change.</p>
+          ) : (
+            <p className="text-sm text-muted">{currentEmail}</p>
+          )}
+        </div>
+        <button
+          onClick={() => {
+            setOpen(true);
+            setSent(false);
+          }}
+          className="text-sm font-semibold text-accent"
+        >
+          Change email
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={onSubmit} className="flex flex-col gap-3">
+      <p className="font-semibold text-ink">Change email address</p>
+      <p className="text-sm text-muted">
+        We&apos;ll send a confirmation link to the new address. Your email won&apos;t change until you click it.
+      </p>
+      <input
+        type="email"
+        required
+        autoComplete="email"
+        placeholder="New email address"
+        value={newEmail}
+        onChange={(e) => setNewEmail(e.target.value)}
+        className="rounded-xl border border-line px-4 py-2.5 text-sm focus:border-accent focus:outline-none"
+      />
+      {error && <p className="text-sm font-semibold text-danger">{error}</p>}
+      <div className="flex gap-3">
+        <button
+          type="submit"
+          disabled={busy}
+          className="rounded-full bg-accent px-5 py-2.5 text-sm font-bold text-bg transition hover:bg-accent/90 disabled:opacity-60"
+        >
+          {busy ? "Sending…" : "Send confirmation link"}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setOpen(false);
+            setError(null);
+          }}
+          className="text-sm font-semibold text-muted hover:text-ink"
+        >
+          Cancel
+        </button>
+      </div>
+    </form>
+  );
+}
 
 export default function AccountPage() {
   const router = useRouter();
@@ -80,6 +285,13 @@ export default function AccountPage() {
         <p className="text-xs font-bold uppercase tracking-wide text-muted">Signed in as</p>
         <p className="mt-1 font-semibold text-ink">{user.name}</p>
         <p className="text-sm text-muted">{user.email}</p>
+      </div>
+
+      <div className="mt-6 flex flex-col gap-5 rounded-2xl border border-line/70 p-6">
+        <p className="text-xs font-bold uppercase tracking-wide text-muted">Security</p>
+        <ChangeEmailForm currentEmail={user.email} />
+        <div className="h-px bg-line/60" />
+        <ChangePasswordForm email={user.email} />
       </div>
 
       <div className="mt-6 rounded-2xl border border-line/70 p-6">
