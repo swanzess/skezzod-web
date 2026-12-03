@@ -423,6 +423,55 @@ export interface AlertFeedResponse {
   generated_at: string;
 }
 
+// ── Advanced Check Center (v3.5) ───────────────────────────────────────────
+// One shared result envelope, four specialized request shapes — mirrors
+// app/checkers/ on the backend. See CheckerResultCard for rendering.
+
+export type CheckerRiskLevel = "very_low" | "low" | "moderate" | "high" | "critical";
+
+export interface CheckerEvidenceItem {
+  label: string;
+  detail: string;
+  severity: CheckerRiskLevel;
+}
+
+export interface CheckerResult {
+  checker_id: string;
+  display_name: string;
+  risk_level: CheckerRiskLevel;
+  risk_score: number;
+  headline: string;
+  summary: string;
+  evidence: CheckerEvidenceItem[];
+  recommendations: string[];
+  recovery_available: boolean;
+  layers_used: string[];
+  disclaimer?: string | null;
+}
+
+export interface QRCheckRequest {
+  decoded_content: string;
+  source_context?: string;
+}
+
+export interface ShopSafeRequest {
+  store_url: string;
+  listed_price?: string;
+  item_description?: string;
+}
+
+export interface BrandImpersonationRequest {
+  url_or_domain: string;
+  claimed_brand?: string;
+}
+
+export interface BeforeYouPayRequest {
+  payee_name: string;
+  payee_contact?: string;
+  payment_method?: string;
+  context?: string;
+}
+
 export class ApiError extends Error {
   status: number;
   constructor(status: number, message: string) {
@@ -532,6 +581,35 @@ class NerinestAPI {
     return this.request<LookupPhoneResponse>("/api/v1/lookup/phone", {
       method: "POST",
       body: JSON.stringify({ phone_number: phoneNumber }),
+    });
+  }
+
+  // ── Advanced Check Center ────────────────────────────────────────────
+  async checkQrGuardian(req: QRCheckRequest): Promise<CheckerResult> {
+    return this.request<CheckerResult>("/api/v1/checkers/qr-guardian", {
+      method: "POST",
+      body: JSON.stringify(req),
+    });
+  }
+
+  async checkShopSafe(req: ShopSafeRequest): Promise<CheckerResult> {
+    return this.request<CheckerResult>("/api/v1/checkers/shopsafe", {
+      method: "POST",
+      body: JSON.stringify(req),
+    });
+  }
+
+  async checkBrandImpersonation(req: BrandImpersonationRequest): Promise<CheckerResult> {
+    return this.request<CheckerResult>("/api/v1/checkers/brand-impersonation", {
+      method: "POST",
+      body: JSON.stringify(req),
+    });
+  }
+
+  async checkBeforeYouPay(req: BeforeYouPayRequest): Promise<CheckerResult> {
+    return this.request<CheckerResult>("/api/v1/checkers/before-you-pay", {
+      method: "POST",
+      body: JSON.stringify(req),
     });
   }
 

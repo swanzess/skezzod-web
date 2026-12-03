@@ -1,0 +1,43 @@
+"use client";
+
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/context/AuthContext";
+import { PageHeading } from "@/components/PageHeading";
+import { EnhancementTile } from "@/components/EnhancementTile";
+
+const TOOLS: { href: string; title: string; blurb: string }[] = [
+  { href: "/check-center/qr-guardian", title: "QR Code Guardian", blurb: "Check a QR code's destination before you follow it." },
+  { href: "/check-center/shopsafe", title: "ShopSafe", blurb: "Check an unfamiliar online storefront before you buy." },
+  { href: "/check-center/brand-impersonation", title: "Brand Impersonation", blurb: "Confirm a site is really the brand it claims to be." },
+  { href: "/check-center/before-you-pay", title: "Before You Pay", blurb: "Check a payment before you send it, not after." },
+];
+
+export default function CheckCenterHubPage() {
+  const router = useRouter();
+  const { user, loading } = useAuth();
+
+  useEffect(() => {
+    if (!loading && !user) router.replace("/signin");
+  }, [loading, user, router]);
+
+  if (loading || !user) {
+    return <div className="mx-auto max-w-5xl px-5 py-16 text-sm text-muted">Loading…</div>;
+  }
+
+  return (
+    <div className="mx-auto max-w-5xl px-5 py-10 md:py-12">
+      <PageHeading
+        eyebrow="NeriNest Ultimate / next generation"
+        title="Advanced Check Center"
+        description="Specialized tools for the specific moments a general message check doesn't quite cover."
+      />
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {TOOLS.map((t) => (
+          <EnhancementTile key={t.href} href={t.href} eyebrow="Check Center" title={t.title} description={t.blurb} />
+        ))}
+      </div>
+    </div>
+  );
+}
