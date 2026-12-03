@@ -535,6 +535,29 @@ export interface GuideChatResponse {
   disclaimer: string;
 }
 
+// ── NeriNest Privacy Receipt (v3.6, item 3, Milestone 1.8) ───────────────
+// Static, codebase-grounded data-practices content built from the
+// Milestone 1.5 audit. Public — no sign-in required, same as a privacy
+// policy — so the page that calls this never redirects to /signin.
+
+export interface PrivacyReceiptCategory {
+  key: string;
+  label: string;
+  what_is_submitted: string;
+  redaction: string;
+  external_services: string[];
+  retention: string;
+  deletion: string;
+}
+
+export interface PrivacyReceiptResponse {
+  last_reviewed: string;
+  training_data_stance: string;
+  account_deletion_note: string;
+  categories: PrivacyReceiptCategory[];
+  disclaimer: string;
+}
+
 export type CheckerRiskLevel = "very_low" | "low" | "moderate" | "high" | "critical";
 
 export interface CheckerEvidenceItem {
@@ -757,6 +780,11 @@ class NerinestAPI {
         ...(contextRef ? { context_ref: contextRef } : {}),
       }),
     });
+  }
+
+  // ── NeriNest Privacy Receipt (v3.6, item 3) ─────────────────────────────
+  async getPrivacyReceipt(): Promise<PrivacyReceiptResponse> {
+    return this.request<PrivacyReceiptResponse>("/api/v1/privacy-receipt");
   }
 
   /** Sets (or replaces) the family's shared verification code word. */

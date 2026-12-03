@@ -40,6 +40,12 @@ export function Footer() {
                 <li><Link href="/signin" className="hover:text-accent">Sign in</Link></li>
               </ul>
             </div>
+            <div>
+              <h4 className="font-bold text-ink">Trust</h4>
+              <ul className="mt-3 space-y-2 text-ink/70">
+                <li><Link href="/privacy-receipt" className="hover:text-accent">Privacy Receipt</Link></li>
+              </ul>
+            </div>
           </div>
         </div>
 
