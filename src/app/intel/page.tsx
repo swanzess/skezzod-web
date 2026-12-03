@@ -56,7 +56,7 @@ export default function IntelPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-5 py-16">
-      <h1 className="font-display text-3xl font-bold text-accent">Scam Intelligence</h1>
+      <h1 className="font-display text-3xl font-bold text-ink">Scam Intelligence</h1>
       <p className="mt-2 text-sm text-muted">Live threat data from the NeriNest community.</p>
 
       <PageHero
@@ -73,21 +73,21 @@ export default function IntelPage() {
           <div className="mt-8 grid gap-4 sm:grid-cols-3">
             <div className="rounded-2xl border border-line/70 p-6">
               <p className="text-xs font-bold uppercase tracking-wide text-muted">This week</p>
-              <p className="mt-2 font-display text-3xl font-bold text-accent">
+              <p className="mt-2 font-display text-3xl font-bold text-ink">
                 {stats ? stats.scams_caught_this_week.toLocaleString() : "—"}
               </p>
               <p className="mt-1 text-sm text-muted">scams caught across the community</p>
             </div>
             <div className="rounded-2xl border border-line/70 p-6">
               <p className="text-xs font-bold uppercase tracking-wide text-muted">Detection accuracy</p>
-              <p className="mt-2 font-display text-3xl font-bold text-accent">
+              <p className="mt-2 font-display text-3xl font-bold text-ink">
                 {stats ? `${stats.accuracy_pct}%` : "—"}
               </p>
               <p className="mt-1 text-sm text-muted">{stats?.community_note ?? "based on community reports"}</p>
             </div>
             <div className="rounded-2xl border border-line/70 p-6">
               <p className="text-xs font-bold uppercase tracking-wide text-muted">Checks run</p>
-              <p className="mt-2 font-display text-3xl font-bold text-accent">
+              <p className="mt-2 font-display text-3xl font-bold text-ink">
                 {stats ? stats.total_decodes_this_week.toLocaleString() : "—"}
               </p>
               <p className="mt-1 text-sm text-muted">this week, all categories</p>

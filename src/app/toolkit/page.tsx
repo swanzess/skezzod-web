@@ -2,22 +2,23 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
+import { PageHeading } from "@/components/PageHeading";
+import { EnhancementTile } from "@/components/EnhancementTile";
 
 const FEATURES: { href: string; title: string; blurb: string; status?: string }[] = [
-  { href: "/family", title: "Trusted family circle →", blurb: "Connect with people you trust for emergency vault access." },
-  { href: "/toolkit/easy-read", title: "Easy-read mode →", blurb: "Bigger text and simpler layout across the whole app." },
-  { href: "/toolkit/checklist", title: "Personal safety checklist →", blurb: "A short list of the basics worth having in place." },
-  { href: "/toolkit/family-phrase", title: "Family safety phrase →", blurb: "A shared phrase to confirm it's really family on the phone." },
-  { href: "/toolkit/browser-protection", title: "Browser protection →", blurb: "Flags risky sites as you browse.", status: "Not yet available" },
-  { href: "/toolkit/alerts", title: "Personalized threat alerts →", blurb: "The live scam alert feed, filtered to what you care about." },
-  { href: "/toolkit/simulation", title: "Scam simulation challenges →", blurb: "Practice spotting red flags with realistic scenarios." },
-  { href: "/toolkit/digest", title: "Weekly safety digest →", blurb: "A weekly summary of your checks and alerts." },
-  { href: "/toolkit/emergency", title: "Emergency vault access →", blurb: "Ask a circle member for access, or see requests waiting on you." },
-  { href: "/toolkit/language", title: "Language preferences →", blurb: "Switch the app's language." },
-  { href: "/toolkit/share", title: "Share to NeriNest →", blurb: "Send a suspicious message or link straight into Check it." },
-  { href: "/check/recovery-guide", title: "Scam recovery assistant →", blurb: "Step-by-step guidance on what to do after a scam, by category." },
+  { href: "/toolkit/share", title: "Share to NeriNest", blurb: "Bring suspicious content into one review space." },
+  { href: "/check/recovery-guide", title: "Scam recovery assistant", blurb: "Get a clear plan after a suspected scam." },
+  { href: "/family", title: "Trusted family circle", blurb: "Ask someone you trust before acting." },
+  { href: "/toolkit/easy-read", title: "Easy-read mode", blurb: "A calmer, larger and simpler interface." },
+  { href: "/toolkit/checklist", title: "Personal safety checklist", blurb: "Build safer habits one step at a time." },
+  { href: "/toolkit/family-phrase", title: "Family safety phrase", blurb: "Agree on a private verification routine." },
+  { href: "/toolkit/browser-protection", title: "Browser protection", blurb: "Review suspicious links while browsing.", status: "Not yet available" },
+  { href: "/toolkit/alerts", title: "Personalized threat alerts", blurb: "Choose the warnings relevant to you." },
+  { href: "/toolkit/simulation", title: "Scam simulation challenges", blurb: "Practice decisions in a safe environment." },
+  { href: "/toolkit/digest", title: "Weekly safety digest", blurb: "A concise view of activity and learning." },
+  { href: "/toolkit/emergency", title: "Emergency vault access", blurb: "Plan controlled access for a trusted person." },
+  { href: "/toolkit/language", title: "Language preferences", blurb: "Make safety guidance easier to understand." },
 ];
 
 export default function ToolkitHubPage() {
@@ -33,29 +34,24 @@ export default function ToolkitHubPage() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-5 py-16">
-      <h1 className="font-display text-3xl font-bold text-accent">Your safety toolkit</h1>
-      <p className="mt-2 text-sm text-muted">
-        Everything beyond the core check — set up what matters to you, skip the rest.
-      </p>
+    <div className="mx-auto max-w-5xl px-5 py-10 md:py-12">
+      <PageHeading
+        eyebrow="NeriNest / proposed enhancement"
+        title="Your safety toolkit"
+        description="Twelve capabilities, organized around your everyday needs."
+      />
 
-      <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="relative overflow-hidden rounded-[24px] bg-[#092e35] p-7 text-white sm:min-h-[180px] sm:p-9">
+        <div className="relative max-w-md">
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#a7e9d7]">Safety for every generation</p>
+          <h2 className="mt-2 font-display text-2xl font-bold sm:text-3xl">Stronger together.</h2>
+          <p className="mt-2 text-sm text-white/80">Practical tools for a more confident digital life.</p>
+        </div>
+      </div>
+
+      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
         {FEATURES.map((f) => (
-          <Link
-            key={f.href}
-            href={f.href}
-            className="rounded-2xl border border-line/70 p-6 transition hover:border-accent"
-          >
-            <div className="flex items-start justify-between gap-2">
-              <p className="font-display text-lg font-bold text-accent">{f.title}</p>
-              {f.status && (
-                <span className="shrink-0 rounded-full bg-soft/40 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-muted">
-                  {f.status}
-                </span>
-              )}
-            </div>
-            <p className="mt-2 text-sm text-muted">{f.blurb}</p>
-          </Link>
+          <EnhancementTile key={f.href} href={f.href} title={f.title} description={f.blurb} status={f.status} />
         ))}
       </div>
     </div>

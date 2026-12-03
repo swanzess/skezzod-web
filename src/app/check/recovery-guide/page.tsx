@@ -55,7 +55,7 @@ export default function RecoveryGuidePage() {
 
   return (
     <div className="mx-auto max-w-2xl px-5 py-16">
-      <h1 className="font-display text-3xl font-bold text-accent">🛟 Recovery guide</h1>
+      <h1 className="font-display text-3xl font-bold text-ink">🛟 Recovery guide</h1>
 
       {loading && <p className="mt-8 text-sm text-muted">Loading…</p>}
 

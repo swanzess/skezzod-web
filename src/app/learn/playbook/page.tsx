@@ -47,7 +47,7 @@ export default function ScamPlaybookPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-5 py-16">
-      <h1 className="font-display text-3xl font-bold text-accent">Scam Playbook</h1>
+      <h1 className="font-display text-3xl font-bold text-ink">Scam Playbook</h1>
       <p className="mt-1 text-sm text-muted">How every major scam works — inside the attacker&apos;s mind.</p>
 
       <input

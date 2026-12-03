@@ -74,8 +74,9 @@ export default function HistoryPage() {
 
   return (
     <div className="mx-auto max-w-2xl px-5 py-16">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-3xl font-bold text-accent">Check history</h1>
+      <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted">Personal security</p>
+      <div className="mt-1.5 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-display text-3xl font-bold text-ink">Check history</h1>
         {items && items.length > 0 && (
           <button
             onClick={clearAll}

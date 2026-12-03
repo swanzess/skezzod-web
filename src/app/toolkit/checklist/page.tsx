@@ -46,7 +46,7 @@ export default function SafetyChecklistPage() {
 
   return (
     <div className="mx-auto max-w-xl px-5 py-16">
-      <h1 className="font-display text-3xl font-bold text-accent">Personal safety checklist</h1>
+      <h1 className="font-display text-3xl font-bold text-ink">Personal safety checklist</h1>
       <p className="mt-2 text-sm text-muted">
         {doneCount} of {ITEMS.length} done. Check off what you&apos;ve handled — it&apos;s saved to your account.
       </p>

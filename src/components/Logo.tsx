@@ -28,6 +28,34 @@ export function ShieldIcon({
   );
 }
 
+/** The shield outline alone, no checkmark — used for the Protection nav icon,
+ *  which needs the bare-shield silhouette distinct from Check's shield+tick. */
+export function BareShieldIcon({
+  size = 24,
+  color = "currentColor",
+  strokeWidth = 1.7,
+}: {
+  size?: number;
+  color?: string;
+  strokeWidth?: number;
+}) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      fill="none"
+      stroke={color}
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 2 3 6v6c0 5 4 8 9 10 5-2 9-5 9-10V6z" />
+    </svg>
+  );
+}
+
 /** A larger decorative ring-and-shield badge for hero sections (dark/accent backgrounds). */
 export function ShieldBadge({ size = 140 }: { size?: number }) {
   return (

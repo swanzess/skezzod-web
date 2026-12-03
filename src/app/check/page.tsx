@@ -155,7 +155,7 @@ export default function CheckPage() {
 
   return (
     <div className="mx-auto max-w-2xl px-5 py-16">
-      <h1 className="font-display text-3xl font-bold text-accent">Check it</h1>
+      <h1 className="font-display text-3xl font-bold text-ink">Check it</h1>
       <p className="mt-2 text-sm text-muted">
         Paste a suspicious message, upload a photo or video, or look up a phone number. We&apos;ll tell you what we
         see.

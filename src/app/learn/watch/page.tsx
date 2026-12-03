@@ -33,7 +33,7 @@ export default function WatchLearnPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-5 py-16">
-      <h1 className="font-display text-3xl font-bold text-accent">Watch &amp; Learn</h1>
+      <h1 className="font-display text-3xl font-bold text-ink">Watch &amp; Learn</h1>
       <p className="mt-2 text-sm text-muted">Expert briefings from FTC, FBI, AARP, and CFPB.</p>
 
       <div className="mt-6 flex flex-wrap gap-2">

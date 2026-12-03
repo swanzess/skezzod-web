@@ -60,7 +60,7 @@ export default function SimulationPage() {
 
   return (
     <div className="mx-auto max-w-xl px-5 py-16">
-      <h1 className="font-display text-3xl font-bold text-accent">Scam simulation challenges</h1>
+      <h1 className="font-display text-3xl font-bold text-ink">Scam simulation challenges</h1>
       <p className="mt-2 text-sm text-muted">
         Practice the decision, not just the facts. Pick what you&apos;d actually do in each scenario.
       </p>

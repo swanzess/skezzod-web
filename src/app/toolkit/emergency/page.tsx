@@ -117,7 +117,7 @@ function EmergencyVaultAccess() {
 
   return (
     <div className="mx-auto max-w-xl px-5 py-16">
-      <h1 className="font-display text-3xl font-bold text-accent">Emergency vault access</h1>
+      <h1 className="font-display text-3xl font-bold text-ink">Emergency vault access</h1>
       <p className="mt-2 text-sm text-muted">
         A trusted circle member can ask for access to your vault — you always decide, and nothing unlocks
         automatically.

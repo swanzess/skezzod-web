@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { api, HistoryItem, AlertItem } from "@/lib/api";
+import { SettingRow } from "@/components/SettingRow";
 
 function withinLastWeek(iso: string): boolean {
   const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
@@ -36,7 +37,7 @@ export default function WeeklyDigestPage() {
 
   return (
     <div className="mx-auto max-w-xl px-5 py-16">
-      <h1 className="font-display text-3xl font-bold text-accent">Weekly safety digest</h1>
+      <h1 className="font-display text-3xl font-bold text-ink">Weekly safety digest</h1>
       <p className="mt-2 text-sm text-muted">
         What happened in your last 7 days, viewable any time you want it.
       </p>
@@ -44,7 +45,7 @@ export default function WeeklyDigestPage() {
       <div className="mt-6 grid grid-cols-2 gap-4">
         <div className="rounded-2xl border border-line/70 p-6">
           <p className="text-xs font-bold uppercase tracking-wide text-muted">Checks this week</p>
-          <p className="mt-2 font-display text-3xl font-bold text-accent">
+          <p className="mt-2 font-display text-3xl font-bold text-ink">
             {history === null ? "—" : weekHistory.length}
           </p>
         </div>
@@ -69,22 +70,14 @@ export default function WeeklyDigestPage() {
         </div>
       </div>
 
-      <div className="mt-6 flex items-center justify-between gap-4 rounded-2xl border border-dashed border-line p-6">
-        <div>
-          <p className="text-sm font-semibold text-ink">Email me this digest weekly</p>
-          <p className="mt-0.5 text-xs text-muted">
-            No email delivery is set up yet, so this preference doesn&apos;t send anything — the digest only
-            appears here, on this page, whenever you open it.
-          </p>
-        </div>
-        <button
-          type="button"
+      <div className="mt-6 rounded-2xl border border-dashed border-line p-6 opacity-70">
+        <SettingRow
+          label="Email me this digest weekly"
+          description="No email delivery is set up yet, so this preference doesn't send anything — the digest only appears here, on this page, whenever you open it."
+          checked={false}
           disabled
-          aria-disabled="true"
-          className="relative h-8 w-14 shrink-0 cursor-not-allowed rounded-full bg-line opacity-60"
-        >
-          <span className="absolute left-1 top-1 h-6 w-6 rounded-full bg-surface shadow" />
-        </button>
+          onToggle={() => {}}
+        />
       </div>
 
       <Link href="/history" className="mt-6 inline-block text-sm font-semibold text-accent">

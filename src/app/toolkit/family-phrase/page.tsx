@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { useToolkit } from "@/context/ToolkitContext";
 import { api, CodewordStatusResponse } from "@/lib/api";
+import { SettingRow } from "@/components/SettingRow";
 
 export default function FamilyPhrasePage() {
   const router = useRouter();
@@ -42,7 +43,7 @@ export default function FamilyPhrasePage() {
 
   return (
     <div className="mx-auto max-w-xl px-5 py-16">
-      <h1 className="font-display text-3xl font-bold text-accent">Family safety phrase</h1>
+      <h1 className="font-display text-3xl font-bold text-ink">Family safety phrase</h1>
       <p className="mt-2 text-sm text-muted">
         A phrase only your family knows, so you can confirm it&apos;s really them on an urgent call — before you
         act on anything they ask.
@@ -61,29 +62,14 @@ export default function FamilyPhrasePage() {
         </Link>
       </div>
 
-      <div className="mt-6 flex items-center justify-between gap-4 rounded-2xl border border-line/70 p-6">
-        <div>
-          <p className="text-sm font-semibold text-ink">I&apos;ve talked this through with my family</p>
-          <p className="mt-0.5 text-xs text-muted">
-            A quick acknowledgment for your own tracking — not required to use the phrase itself.
-          </p>
-        </div>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={prefs.family_phrase_ack}
+      <div className="mt-6 rounded-2xl border border-line/70 p-6">
+        <SettingRow
+          label="I've talked this through with my family"
+          description="A quick acknowledgment for your own tracking — not required to use the phrase itself."
+          checked={prefs.family_phrase_ack}
           disabled={busy}
-          onClick={toggleAck}
-          className={`relative h-8 w-14 shrink-0 rounded-full transition disabled:opacity-50 ${
-            prefs.family_phrase_ack ? "bg-accent" : "bg-line"
-          }`}
-        >
-          <span
-            className={`absolute top-1 h-6 w-6 rounded-full bg-surface shadow transition ${
-              prefs.family_phrase_ack ? "left-7" : "left-1"
-            }`}
-          />
-        </button>
+          onToggle={toggleAck}
+        />
       </div>
 
       {error && <p className="mt-4 text-sm font-semibold text-danger">{error}</p>}

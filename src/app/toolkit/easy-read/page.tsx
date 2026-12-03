@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useToolkit } from "@/context/ToolkitContext";
+import { SettingRow } from "@/components/SettingRow";
 
 export default function EasyReadPage() {
   const router = useRouter();
@@ -34,34 +35,19 @@ export default function EasyReadPage() {
 
   return (
     <div className="mx-auto max-w-xl px-5 py-16">
-      <h1 className="font-display text-3xl font-bold text-accent">Easy-read mode</h1>
+      <h1 className="font-display text-3xl font-bold text-ink">Easy-read mode</h1>
       <p className="mt-2 text-sm text-muted">
         Larger text, roomier spacing, and bigger buttons across all of NeriNest — not just this page.
       </p>
 
-      <div className="mt-6 flex items-center justify-between gap-4 rounded-2xl border border-line/70 p-6">
-        <div>
-          <p className="text-sm font-semibold text-ink">Easy-read mode</p>
-          <p className="mt-0.5 text-xs text-muted">
-            {prefs.easy_read ? "On — applied everywhere in the app." : "Off — the regular type size."}
-          </p>
-        </div>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={prefs.easy_read}
+      <div className="mt-6 rounded-2xl border border-line/70 p-6">
+        <SettingRow
+          label="Easy-read mode"
+          description={prefs.easy_read ? "On — applied everywhere in the app." : "Off — the regular type size."}
+          checked={prefs.easy_read}
           disabled={busy}
-          onClick={toggle}
-          className={`relative h-8 w-14 shrink-0 rounded-full transition disabled:opacity-50 ${
-            prefs.easy_read ? "bg-accent" : "bg-line"
-          }`}
-        >
-          <span
-            className={`absolute top-1 h-6 w-6 rounded-full bg-surface shadow transition ${
-              prefs.easy_read ? "left-7" : "left-1"
-            }`}
-          />
-        </button>
+          onToggle={toggle}
+        />
       </div>
 
       {error && <p className="mt-4 text-sm font-semibold text-danger">{error}</p>}

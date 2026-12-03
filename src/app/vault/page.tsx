@@ -228,7 +228,8 @@ export default function VaultPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-5 py-16">
-      <h1 className="font-display text-3xl font-bold text-accent">Your digital vault</h1>
+      <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted">Personal security</p>
+      <h1 className="mt-1.5 font-display text-3xl font-bold text-ink">Your digital vault</h1>
       <p className="mt-2 text-sm text-muted">
         Passwords, identity documents, and emergency notes — encrypted and only decrypted when you reveal an
         item yourself.

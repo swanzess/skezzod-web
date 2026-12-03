@@ -4,8 +4,7 @@ import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { ToolkitProvider } from "@/context/ToolkitContext";
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
+import { AppShell } from "@/components/AppShell";
 
 export const metadata: Metadata = {
   title: {
@@ -44,9 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <AuthProvider>
           <ThemeProvider>
             <ToolkitProvider>
-              <Navbar />
-              <main className="flex-1">{children}</main>
-              <Footer />
+              <AppShell>{children}</AppShell>
             </ToolkitProvider>
           </ThemeProvider>
         </AuthProvider>

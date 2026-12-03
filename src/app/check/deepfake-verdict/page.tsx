@@ -39,7 +39,7 @@ export default function DeepfakeVerdictPage() {
   if (!result) {
     return (
       <div className="mx-auto max-w-2xl px-5 py-16">
-        <h1 className="font-display text-3xl font-bold text-accent">No check to show</h1>
+        <h1 className="font-display text-3xl font-bold text-ink">No check to show</h1>
         <p className="mt-2 text-sm text-muted">
           We couldn&apos;t find a recent photo/video check. Run one first.
         </p>
@@ -57,7 +57,7 @@ export default function DeepfakeVerdictPage() {
       <span className="rounded-full bg-[#FFF4E5] px-4 py-1.5 text-xs font-bold uppercase tracking-wide text-[#B45309]">
         Preliminary check — beta
       </span>
-      <h1 className="mt-4 font-display text-3xl font-bold text-accent">Photo/video check result</h1>
+      <h1 className="mt-4 font-display text-3xl font-bold text-ink">Photo/video check result</h1>
 
       <div className="mt-8 rounded-2xl border border-line/70 bg-surface p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">

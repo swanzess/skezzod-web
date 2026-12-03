@@ -43,7 +43,7 @@ export default function LanguagePage() {
 
   return (
     <div className="mx-auto max-w-xl px-5 py-16">
-      <h1 className="font-display text-3xl font-bold text-accent">Language preferences</h1>
+      <h1 className="font-display text-3xl font-bold text-ink">Language preferences</h1>
       <p className="mt-2 text-sm text-muted">
         Only English, Spanish, and French have real translated safety guidance right now — this picks between
         those three, not a placeholder list.

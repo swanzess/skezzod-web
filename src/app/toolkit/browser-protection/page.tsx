@@ -19,7 +19,7 @@ export default function BrowserProtectionPage() {
 
   return (
     <div className="mx-auto max-w-xl px-5 py-16">
-      <h1 className="font-display text-3xl font-bold text-accent">Browser protection</h1>
+      <h1 className="font-display text-3xl font-bold text-ink">Browser protection</h1>
       <p className="mt-2 text-sm text-muted">
         A browser extension that flags risky sites and phishing pages as you browse — before you type anything
         into them.

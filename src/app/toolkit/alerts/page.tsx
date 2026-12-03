@@ -66,7 +66,7 @@ export default function PersonalizedAlertsPage() {
 
   return (
     <div className="mx-auto max-w-2xl px-5 py-16">
-      <h1 className="font-display text-3xl font-bold text-accent">Personalized threat alerts</h1>
+      <h1 className="font-display text-3xl font-bold text-ink">Personalized threat alerts</h1>
       <p className="mt-2 text-sm text-muted">
         The live scam alert feed, filtered to what you pick below. This only changes what&apos;s shown in the
         app — there&apos;s no push notification or email yet, so nothing is sent outside NeriNest.

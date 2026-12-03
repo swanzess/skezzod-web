@@ -19,7 +19,7 @@ export default function ShareToNerinestPage() {
 
   return (
     <div className="mx-auto max-w-xl px-5 py-16">
-      <h1 className="font-display text-3xl font-bold text-accent">Share to NeriNest</h1>
+      <h1 className="font-display text-3xl font-bold text-ink">Share to NeriNest</h1>
       <p className="mt-2 text-sm text-muted">
         Bring a suspicious message or link straight into Check it, from wherever you found it.
       </p>

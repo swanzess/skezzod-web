@@ -74,7 +74,7 @@ export default function BriefingPage() {
 
   return (
     <div className="mx-auto max-w-2xl px-5 py-16">
-      <h1 className="font-display text-3xl font-bold text-accent">This Week in Scams</h1>
+      <h1 className="font-display text-3xl font-bold text-ink">This Week in Scams</h1>
       <p className="mt-2 text-sm text-muted">
         Real stories from reputable fraud-reporting outlets, summarized for you.
       </p>

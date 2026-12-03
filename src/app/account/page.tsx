@@ -9,52 +9,13 @@ import { billingService } from "@/lib/billing";
 import { PLANS, isPaid } from "@/lib/plans";
 import { TwoFactorSettings } from "@/components/TwoFactorSettings";
 import { authService, getValidToken } from "@/lib/auth";
+import { SettingRow } from "@/components/SettingRow";
 
 const DISPLAY_MODES: { value: ThemeMode; label: string }[] = [
   { value: "light", label: "Light" },
   { value: "dark", label: "Dark" },
   { value: "system", label: "Follow device" },
 ];
-
-function AutoProtectToggle({
-  label,
-  description,
-  checked,
-  disabled,
-  onToggle,
-}: {
-  label: string;
-  description: string;
-  checked: boolean;
-  disabled: boolean;
-  onToggle: () => void;
-}) {
-  return (
-    <div className="flex items-start justify-between gap-4 py-3">
-      <div>
-        <p className="text-sm font-semibold text-ink">{label}</p>
-        <p className="mt-0.5 text-xs text-muted">{description}</p>
-      </div>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        aria-label={label}
-        disabled={disabled}
-        onClick={onToggle}
-        className={`relative h-7 w-12 shrink-0 rounded-full transition disabled:opacity-50 ${
-          checked ? "bg-accent" : "bg-line"
-        }`}
-      >
-        <span
-          className={`absolute top-1 h-5 w-5 rounded-full bg-surface shadow transition ${
-            checked ? "left-6" : "left-1"
-          }`}
-        />
-      </button>
-    </div>
-  );
-}
 
 export default function AccountPage() {
   const router = useRouter();
@@ -113,7 +74,7 @@ export default function AccountPage() {
 
   return (
     <div className="mx-auto max-w-xl px-5 py-16">
-      <h1 className="font-display text-3xl font-bold text-accent">Account</h1>
+      <h1 className="font-display text-3xl font-bold text-ink">Account</h1>
 
       <div className="mt-8 rounded-2xl border border-line/70 p-6">
         <p className="text-xs font-bold uppercase tracking-wide text-muted">Signed in as</p>
@@ -174,14 +135,14 @@ export default function AccountPage() {
         )}
 
         <div className="mt-3 divide-y divide-line/50">
-          <AutoProtectToggle
+          <SettingRow
             label="Scan messages automatically"
             description="Texts and emails are checked for scams as they arrive."
             checked={user.autoProtectMessages}
             disabled={autoProtectBusy !== null}
             onToggle={() => toggleAutoProtect("messages")}
           />
-          <AutoProtectToggle
+          <SettingRow
             label="Scan photos & videos automatically"
             description="Media you receive is checked for signs of alteration."
             checked={user.autoProtectMedia}

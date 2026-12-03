@@ -79,7 +79,7 @@ export default function ProtectionPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-5 py-16">
-      <h1 className="font-display text-3xl font-bold text-accent">Protection</h1>
+      <h1 className="font-display text-3xl font-bold text-ink">Protection</h1>
       <p className="mt-2 text-sm text-muted">
         Everything we&apos;re watching on your behalf, in one place.
       </p>

@@ -2,14 +2,20 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
+import Image from "next/image";
 import { useAuth } from "@/context/AuthContext";
-import { api, StatsResponse } from "@/lib/api";
+import { api, HistoryItem, ProtectionSummaryResponse, StatsResponse } from "@/lib/api";
 import { PLANS } from "@/lib/plans";
+import { StatCard } from "@/components/StatCard";
+import { IconTile, IconTileGrid } from "@/components/IconTile";
+import { ShieldIcon, BareShieldIcon } from "@/components/Logo";
+import { VaultIcon, FamilyIcon, LearnIcon } from "@/components/NavIcons";
 
 export default function DashboardPage() {
   const router = useRouter();
   const { user, loading } = useAuth();
+  const [history, setHistory] = useState<HistoryItem[] | null>(null);
+  const [protection, setProtection] = useState<ProtectionSummaryResponse | null>(null);
   const [stats, setStats] = useState<StatsResponse | null>(null);
 
   useEffect(() => {
@@ -17,7 +23,10 @@ export default function DashboardPage() {
   }, [loading, user, router]);
 
   useEffect(() => {
-    if (user) api.getStats().then(setStats).catch(() => setStats(null));
+    if (!user) return;
+    api.listHistory(200).then((r) => setHistory(r.items)).catch(() => setHistory([]));
+    api.getProtectionSummary().then(setProtection).catch(() => setProtection(null));
+    api.getStats().then(setStats).catch(() => setStats(null));
   }, [user]);
 
   if (loading || !user) {
@@ -25,83 +34,86 @@ export default function DashboardPage() {
   }
 
   const plan = PLANS[user.plan];
+  const monitoring = protection && (protection.dark_web.monitored_emails > 0 || protection.dark_web.monitored_phones > 0);
 
   return (
-    <div className="mx-auto max-w-5xl px-5 py-16">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="font-display text-3xl font-bold text-accent">Hi, {user.name.split(" ")[0]}</h1>
-          <p className="mt-1 text-sm text-muted">
-            You&apos;re on the <strong>{plan.name}</strong> plan.
+    <div className="mx-auto max-w-5xl px-5 py-10 md:py-12">
+      <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted">Your digital safety space</p>
+      <h1 className="mt-1.5 font-display text-3xl font-bold text-ink sm:text-4xl">
+        Good to see you, {user.name.split(" ")[0]}.
+      </h1>
+      <p className="mt-2 text-sm text-muted">Your personal and family safety, in one place.</p>
+
+      <div className="relative mt-6 overflow-hidden rounded-[24px] bg-[#092e35] p-7 text-white sm:min-h-[220px] sm:p-9">
+        <Image
+          src="/brand/family-hero.jpg"
+          alt=""
+          fill
+          sizes="(min-width: 1024px) 896px, 100vw"
+          className="object-cover opacity-70"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#092e35] via-[#092e35]/85 to-transparent" />
+        <div className="relative max-w-md">
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#a7e9d7]">NeriNest / digital wellbeing</p>
+          <h2 className="mt-2 font-display text-3xl font-bold sm:text-4xl">Pause. Check. Protect.</h2>
+          <p className="mt-2 text-sm text-white/80">
+            Not sure about a message, link or call? Take a moment to check before you act.
           </p>
+          <a
+            href="/check"
+            className="mt-5 inline-flex items-center gap-2 rounded-[11px] bg-[#b9efdb] px-5 py-3 text-sm font-bold text-[#123d43] transition hover:bg-[#a6e6cc]"
+          >
+            Check something →
+          </a>
         </div>
-        {/* Upgrade CTA pulled until core functionality is fully validated and
-            Stripe is wired back in — see account page for the same change. */}
       </div>
 
-      <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        <Link
-          href="/check"
-          className="rounded-2xl border border-accent bg-accent p-6 text-bg transition hover:bg-accent/90"
-        >
-          <p className="font-display text-xl font-bold">Check a message</p>
-          <p className="mt-2 text-sm text-bg/70">Paste a text, email, or link for an instant verdict.</p>
-        </Link>
+      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <StatCard eyebrow="Your plan" value={plan.name} caption="Manage plan →" />
+        <StatCard
+          eyebrow="Checks logged"
+          value={history ? history.length.toLocaleString() : "—"}
+          caption="In your history"
+        />
+        <StatCard
+          eyebrow="Protection setup"
+          value={monitoring === null ? "—" : monitoring ? "Active" : "Review"}
+          caption="View available controls →"
+        />
+      </div>
 
-        <div className="rounded-2xl border border-line/70 p-6">
-          <p className="text-xs font-bold uppercase tracking-wide text-muted">This week</p>
-          <p className="mt-2 font-display text-3xl font-bold text-accent">
-            {stats ? stats.scams_caught_this_week.toLocaleString() : "—"}
-          </p>
-          <p className="mt-1 text-sm text-muted">scams caught across the community</p>
-        </div>
+      {stats && (
+        <p className="mt-4 text-xs text-muted">
+          <strong className="text-ink">{stats.scams_caught_this_week.toLocaleString()}</strong> scams caught across
+          the NeriNest community this week · {stats.accuracy_pct}% detection accuracy
+        </p>
+      )}
 
-        <div className="rounded-2xl border border-line/70 p-6">
-          <p className="text-xs font-bold uppercase tracking-wide text-muted">Detection accuracy</p>
-          <p className="mt-2 font-display text-3xl font-bold text-accent">
-            {stats ? `${stats.accuracy_pct}%` : "—"}
-          </p>
-          <p className="mt-1 text-sm text-muted">{stats?.community_note ?? "based on community reports"}</p>
-        </div>
-
-        <Link
-          href="/protection"
-          className="rounded-2xl border border-line/70 p-6 transition hover:border-accent"
-        >
-          <p className="font-display text-xl font-bold text-accent">Protection</p>
-          <p className="mt-2 text-sm text-muted">Dark web monitoring, plus what&apos;s coming next.</p>
-        </Link>
-
-        <Link
-          href="/learn"
-          className="rounded-2xl border border-line/70 p-6 transition hover:border-accent"
-        >
-          <p className="font-display text-xl font-bold text-accent">Learn</p>
-          <p className="mt-2 text-sm text-muted">Daily inoculation lessons and the full scam playbook.</p>
-        </Link>
-
-        <Link
-          href="/intel"
-          className="rounded-2xl border border-line/70 p-6 transition hover:border-accent"
-        >
-          <p className="font-display text-xl font-bold text-accent">Intelligence</p>
-          <p className="mt-2 text-sm text-muted">Live community stats and the week&apos;s top scam trends.</p>
-        </Link>
+      <h2 className="mt-10 font-display text-2xl font-bold text-ink">Quick actions</h2>
+      <div className="mt-4">
+        <IconTileGrid>
+          <IconTile href="/check" icon={<ShieldIcon size={22} />} title="Check a message" description="Text, email or link" />
+          <IconTile href="/check" icon={<ShieldIcon size={22} />} title="Photo or video" description="Review suspicious media" />
+          <IconTile href="/check" icon={<BareShieldIcon size={22} />} title="Phone lookup" description="Investigate an unknown number" />
+          <IconTile href="/family" icon={<FamilyIcon size={22} />} title="Family circle" description="Connect trusted people" />
+          <IconTile href="/vault" icon={<VaultIcon size={22} />} title="Vault" description="Your encrypted safe" />
+          <IconTile href="/learn" icon={<LearnIcon size={22} />} title="Learn" description="Daily lessons & the playbook" />
+        </IconTileGrid>
       </div>
 
       <div className="mt-10 flex flex-wrap gap-6">
-        <Link href="/account" className="text-sm font-semibold text-accent">
+        <a href="/account" className="text-sm font-semibold text-accent">
           Manage account & billing →
-        </Link>
-        <Link href="/code-word-check" className="text-sm font-semibold text-accent">
+        </a>
+        <a href="/code-word-check" className="text-sm font-semibold text-accent">
           Family code word check →
-        </Link>
-        <Link href="/learn" className="text-sm font-semibold text-accent">
-          Learn hub →
-        </Link>
-        <Link href="/intel" className="text-sm font-semibold text-accent">
+        </a>
+        <a href="/intel" className="text-sm font-semibold text-accent">
           Scam intelligence →
-        </Link>
+        </a>
+        <a href="/toolkit" className="text-sm font-semibold text-accent">
+          Safety toolkit →
+        </a>
       </div>
     </div>
   );

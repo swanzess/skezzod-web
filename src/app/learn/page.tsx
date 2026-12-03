@@ -9,7 +9,7 @@ export const metadata = {
 export default function LearnPage() {
   return (
     <div className="mx-auto max-w-5xl px-5 py-16">
-      <h1 className="font-display text-3xl font-bold text-accent">Learn</h1>
+      <h1 className="font-display text-3xl font-bold text-ink">Learn</h1>
       <p className="mt-1 text-sm text-muted">
         A few minutes a day builds real resistance to the scams that are working right now.
       </p>

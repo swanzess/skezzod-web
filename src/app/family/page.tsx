@@ -290,7 +290,8 @@ export default function FamilyPage() {
 
   return (
     <div className="mx-auto max-w-2xl px-5 py-16">
-      <h1 className="font-display text-3xl font-bold text-accent">Your family circle</h1>
+      <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted">Personal security</p>
+      <h1 className="mt-1.5 font-display text-3xl font-bold text-ink">Your family circle</h1>
       <p className="mt-2 text-sm text-muted">
         Connect with people you trust so they can be asked for emergency vault access — or ask them yourself.
       </p>
