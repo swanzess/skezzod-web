@@ -618,6 +618,44 @@ export interface ServiceStatusResponse {
   disclaimer: string;
 }
 
+// ── NeriNest Reporting & Contacts directory (Phase 2, Milestone 2.1) ─────
+// Consolidates three near-duplicate mockup pages (Official reporting
+// center, Official contact directory, Human assistance directory) into one
+// real, fact-checked directory. Every phone/URL was verified against the
+// organization's own site — see app/reporting_directory/content.py.
+
+export type ReportingDirectoryCategory =
+  | "federal_reporting"
+  | "government_impersonation"
+  | "elder_and_extra_help"
+  | "protect_your_credit"
+  | "state_and_local"
+  | "your_financial_institution";
+
+export interface ReportingContact {
+  contact_id: string;
+  name: string;
+  description: string;
+  phone?: string | null;
+  phone_hours?: string | null;
+  tty?: string | null;
+  url?: string | null;
+  url_label?: string | null;
+  note?: string | null;
+}
+
+export interface ReportingDirectoryCategorySummary {
+  category: ReportingDirectoryCategory;
+  title: string;
+  description: string;
+  contacts: ReportingContact[];
+}
+
+export interface ReportingDirectoryResponse {
+  categories: ReportingDirectoryCategorySummary[];
+  disclaimer: string;
+}
+
 // ── Device/account security checkups + Passkey readiness (item F) ────────
 // Same shape and auth posture as NeriNest Verify above: an ordinary
 // signed-in toolkit route, no NeriNest-authored verdict, just a checklist
@@ -932,6 +970,11 @@ class NerinestAPI {
   // ── Trust Center (v3.6, item G) ─────────────────────────────────────────
   async getTrustCenter(): Promise<TrustCenterResponse> {
     return this.request<TrustCenterResponse>("/api/v1/trust-center");
+  }
+
+  // ── Reporting & Contacts directory (v3.7, Phase 2, Milestone 2.1) ───────
+  async getReportingDirectory(): Promise<ReportingDirectoryResponse> {
+    return this.request<ReportingDirectoryResponse>("/api/v1/reporting-directory");
   }
 
   async getRoadmap(): Promise<RoadmapResponse> {

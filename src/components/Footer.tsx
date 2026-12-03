@@ -44,6 +44,7 @@ export function Footer() {
               <h4 className="font-bold text-ink">Trust</h4>
               <ul className="mt-3 space-y-2 text-ink/70">
                 <li><Link href="/privacy-receipt" className="hover:text-accent">Privacy Receipt</Link></li>
+                <li><Link href="/reporting-directory" className="hover:text-accent">Reporting & Contacts</Link></li>
                 <li><Link href="/trust-center" className="hover:text-accent">Trust Center</Link></li>
                 <li><Link href="/trust-center/service-status" className="hover:text-accent">Service status</Link></li>
                 <li><Link href="/trust-center/roadmap" className="hover:text-accent">Roadmap</Link></li>
