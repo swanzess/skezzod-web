@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
+import { PageHero } from "@/components/PageHero";
 import { api, ProtectionSummaryResponse } from "@/lib/api";
 
 function ComingSoonCard({ title, blurb }: { title: string; blurb: string }) {
@@ -82,6 +83,13 @@ export default function ProtectionPage() {
       <p className="mt-2 text-sm text-muted">
         Everything we&apos;re watching on your behalf, in one place.
       </p>
+
+      <PageHero
+        src="/brand/family-protect-hero.jpg"
+        alt="A daughter helping her mother check something on her phone together"
+        eyebrow="Protect the people who matter most"
+        heading="Help the ones you love spot it before it's too late."
+      />
 
       {error && (
         <p className="mt-6 rounded-xl bg-danger-soft p-4 text-sm font-semibold text-danger">{error}</p>

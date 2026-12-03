@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PageHero } from "@/components/PageHero";
 
 export const metadata = {
   title: "Learn",
@@ -12,6 +13,13 @@ export default function LearnPage() {
       <p className="mt-1 text-sm text-muted">
         A few minutes a day builds real resistance to the scams that are working right now.
       </p>
+
+      <PageHero
+        src="/brand/family-learn-hero.jpg"
+        alt="A multigenerational family learning together around a laptop"
+        eyebrow="A few minutes a day"
+        heading="Build real resistance to the scams working right now."
+      />
 
       <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         <Link

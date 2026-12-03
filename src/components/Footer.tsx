@@ -1,7 +1,19 @@
+"use client";
+
 import Link from "next/link";
 import { Logo } from "./Logo";
+import { useAuth } from "@/context/AuthContext";
 
 export function Footer() {
+  const { user, loading } = useAuth();
+
+  // The marketing footer (sign-up/sign-in links, the "Free plan" pitch) is
+  // for visitors deciding whether to join. Once someone is signed in it has
+  // nothing left to offer them — the app pages get a clean shell instead,
+  // with no leftover landing-page chrome. Skipped during the auth-loading
+  // flash too, so it doesn't pop in and immediately disappear.
+  if (loading || user) return null;
+
   return (
     <footer className="border-t border-line/60 bg-soft">
       <div className="mx-auto max-w-6xl px-5 py-12">

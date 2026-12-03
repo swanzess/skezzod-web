@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { PageHero } from "@/components/PageHero";
 import { api, StatsResponse, TrendItem } from "@/lib/api";
 
 const CATEGORY_LABELS: Record<string, string> = {
@@ -57,6 +58,13 @@ export default function IntelPage() {
     <div className="mx-auto max-w-3xl px-5 py-16">
       <h1 className="font-display text-3xl font-bold text-accent">Scam Intelligence</h1>
       <p className="mt-2 text-sm text-muted">Live threat data from the NeriNest community.</p>
+
+      <PageHero
+        src="/brand/family-intel-hero.jpg"
+        alt="An extended family gathered together, protected by a glowing shield"
+        eyebrow="Live threat data"
+        heading="See what's trending before it reaches your family."
+      />
 
       {loading ? (
         <p className="mt-10 text-sm text-muted">Loading…</p>

@@ -1,5 +1,10 @@
+"use client";
+
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
+import { useAuth } from "@/context/AuthContext";
 import { IconSearch, IconPeople, IconBrain, IconChart } from "@/components/icons";
 
 const FEATURES = [
@@ -26,6 +31,20 @@ const FEATURES = [
 ];
 
 export default function HomePage() {
+  const { user, loading } = useAuth();
+  const router = useRouter();
+
+  // The pitch is for people deciding whether to sign up — once someone is
+  // signed in, send them straight to the app instead of the landing page
+  // (and its "Get protected" / "Sign up" CTAs aimed at a visitor, not them).
+  useEffect(() => {
+    if (!loading && user) router.replace("/dashboard");
+  }, [loading, user, router]);
+
+  if (loading || user) {
+    return <div className="mx-auto max-w-5xl px-5 py-16 text-sm text-muted">Loading…</div>;
+  }
+
   return (
     <div>
       {/* Hero */}

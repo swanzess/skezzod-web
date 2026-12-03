@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Logo } from "./Logo";
 import { useAuth } from "@/context/AuthContext";
 
-const LINKS = [
+/** Public marketing nav — only ever shown to signed-out visitors. */
+const MARKETING_LINKS = [
   { href: "/#features", label: "Features" },
   { href: "/learn", label: "Learn" },
   { href: "/intel", label: "Intel" },
@@ -14,17 +16,30 @@ const LINKS = [
   // linked from anywhere in the nav while Stripe is dormant.
 ];
 
+/** Signed-in nav — the actual product, not the pitch for it. "/#features"
+ *  only exists on the marketing homepage, which signed-in users are
+ *  redirected away from (see app/page.tsx), so it has no place here. */
+const APP_LINKS = [
+  { href: "/dashboard", label: "Dashboard" },
+  { href: "/check", label: "Check" },
+  { href: "/protection", label: "Protection" },
+  { href: "/learn", label: "Learn" },
+  { href: "/intel", label: "Intel" },
+];
+
 export function Navbar() {
   const { user, loading } = useAuth();
   const [open, setOpen] = useState(false);
+  const signedIn = !loading && !!user;
+  const links = signedIn ? APP_LINKS : MARKETING_LINKS;
 
   return (
     <header className="sticky top-0 z-40 border-b border-line/60 bg-surface/90 backdrop-blur">
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
-        <Logo height={28} />
+        <Logo height={28} href={signedIn ? "/dashboard" : "/"} />
 
-        <div className="hidden items-center gap-8 md:flex">
-          {LINKS.map((l) => (
+        <div className="hidden items-center gap-6 md:flex">
+          {links.map((l) => (
             <Link
               key={l.href}
               href={l.href}
@@ -36,13 +51,8 @@ export function Navbar() {
         </div>
 
         <div className="hidden items-center gap-3 md:flex">
-          {!loading && user ? (
-            <Link
-              href="/dashboard"
-              className="rounded-full bg-accent px-5 py-2 text-sm font-bold text-bg transition hover:bg-accent/90"
-            >
-              Dashboard
-            </Link>
+          {signedIn ? (
+            <NavAccountActions onNavigate={() => setOpen(false)} />
           ) : (
             <>
               <Link
@@ -74,27 +84,23 @@ export function Navbar() {
 
       {open && (
         <div className="flex flex-col gap-1 border-t border-line/60 bg-surface px-5 py-4 md:hidden">
-          {LINKS.map((l) => (
+          {links.map((l) => (
             <Link key={l.href} href={l.href} className="py-2 text-sm font-semibold" onClick={() => setOpen(false)}>
               {l.label}
             </Link>
           ))}
           <div className="mt-2 flex flex-col gap-2">
-            {!loading && user ? (
-              <Link
-                href="/dashboard"
-                className="rounded-full bg-accent px-5 py-2.5 text-center text-sm font-bold text-bg"
-              >
-                Dashboard
-              </Link>
+            {signedIn ? (
+              <NavAccountActions onNavigate={() => setOpen(false)} stacked />
             ) : (
               <>
-                <Link href="/signin" className="py-2 text-center text-sm font-semibold">
+                <Link href="/signin" className="py-2 text-center text-sm font-semibold" onClick={() => setOpen(false)}>
                   Sign in
                 </Link>
                 <Link
                   href="/signup"
                   className="rounded-full bg-accent px-5 py-2.5 text-center text-sm font-bold text-bg"
+                  onClick={() => setOpen(false)}
                 >
                   Get protected
                 </Link>
@@ -104,5 +110,41 @@ export function Navbar() {
         </div>
       )}
     </header>
+  );
+}
+
+/** Account pill + a quiet sign-out action, shared by the desktop and mobile
+ *  nav. Replaces the old "Dashboard" button — Dashboard now lives in the
+ *  link list itself, so this slot is for account/session actions instead. */
+function NavAccountActions({ onNavigate, stacked }: { onNavigate: () => void; stacked?: boolean }) {
+  const { signOut } = useAuth();
+  const router = useRouter();
+
+  async function handleSignOut() {
+    onNavigate();
+    await signOut();
+    router.push("/");
+  }
+
+  return (
+    <div className={stacked ? "flex flex-col gap-2" : "flex items-center gap-3"}>
+      <Link
+        href="/account"
+        onClick={onNavigate}
+        className={
+          stacked
+            ? "rounded-full bg-accent px-5 py-2.5 text-center text-sm font-bold text-bg"
+            : "rounded-full bg-accent px-5 py-2 text-sm font-bold text-bg transition hover:bg-accent/90"
+        }
+      >
+        Account
+      </Link>
+      <button
+        onClick={handleSignOut}
+        className={stacked ? "py-1 text-center text-sm font-semibold text-muted" : "text-sm font-semibold text-ink/60 transition hover:text-accent"}
+      >
+        Sign out
+      </button>
+    </div>
   );
 }
