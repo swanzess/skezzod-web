@@ -644,6 +644,22 @@ export interface CheckupListResponse {
   guides: CheckupGuideSummary[];
 }
 
+// ── Sensitive-information redaction preview (item G) ──────────────────────
+// Stateless: nothing submitted here is ever persisted server-side (see the
+// backend's app/redaction_preview/engine.py docstring). Purpose-built, not
+// a reuse of Community Reporting's narrower pii_screen module.
+
+export interface RedactionFinding {
+  kind: string;
+  count: number;
+}
+
+export interface RedactionPreviewResponse {
+  redacted_text: string;
+  findings: RedactionFinding[];
+  disclaimer: string;
+}
+
 export type CheckerRiskLevel = "very_low" | "low" | "moderate" | "high" | "critical";
 
 export interface CheckerEvidenceItem {
@@ -898,6 +914,14 @@ class NerinestAPI {
 
   async getCheckupGuide(guideId: string): Promise<CheckupGuide> {
     return this.request<CheckupGuide>(`/api/v1/checkups/guides/${encodeURIComponent(guideId)}`);
+  }
+
+  // ── Sensitive-information redaction preview (item G) ────────────────────
+  async previewRedaction(text: string): Promise<RedactionPreviewResponse> {
+    return this.request<RedactionPreviewResponse>("/api/v1/redaction-preview", {
+      method: "POST",
+      body: JSON.stringify({ text }),
+    });
   }
 
   /** Sets (or replaces) the family's shared verification code word. */
