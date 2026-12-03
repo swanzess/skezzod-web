@@ -29,6 +29,7 @@ const APP_LINKS = [
   { href: "/check", label: "Check" },
   { href: "/safety-assist", label: "Safety Assist" },
   { href: "/verify", label: "Verify" },
+  { href: "/guide", label: "Guide" },
   { href: "/protection", label: "Protection" },
   { href: "/vault", label: "Vault" },
   { href: "/family", label: "Family" },

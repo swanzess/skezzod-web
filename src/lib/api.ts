@@ -493,6 +493,48 @@ export interface VerifyGuide extends VerifyGuideSummary {
   disclaimer: string;
 }
 
+// ── NeriNest Guide (v3.5, item 2) ────────────────────────────────────────
+// The one genuinely conversational feature in the app. Stateless on the
+// backend — the client resends the whole thread each turn (GuideMessage[])
+// — so there's no server-side transcript to manage here beyond local
+// component state. context_ref is a pointer the backend resolves itself
+// (ownership-checked for anything user-specific); never send raw content
+// through it.
+
+export type GuideRole = "user" | "assistant";
+
+export interface GuideMessage {
+  role: GuideRole;
+  content: string;
+}
+
+export type GuideContextKind =
+  | "history_entry"
+  | "recovery_category"
+  | "verify_guide"
+  | "safety_assist_scenario";
+
+export interface GuideContextRef {
+  kind: GuideContextKind;
+  ref_id: string;
+}
+
+// Reuses VerifyLinkKind's exact shape so suggested_actions render with the
+// same resource-pill component already built for Verify.
+export type GuideActionKind = VerifyLinkKind;
+
+export interface GuideSuggestedAction {
+  label: string;
+  kind: GuideActionKind;
+  target: string;
+}
+
+export interface GuideChatResponse {
+  reply: string;
+  suggested_actions: GuideSuggestedAction[];
+  disclaimer: string;
+}
+
 export type CheckerRiskLevel = "very_low" | "low" | "moderate" | "high" | "critical";
 
 export interface CheckerEvidenceItem {
@@ -701,6 +743,20 @@ class NerinestAPI {
 
   async getVerifyGuide(guideId: string): Promise<VerifyGuide> {
     return this.request<VerifyGuide>(`/api/v1/verify/guides/${encodeURIComponent(guideId)}`);
+  }
+
+  // ── NeriNest Guide (v3.5) ────────────────────────────────────────────────
+  /** Sends the whole conversation-so-far (client-held, stateless backend)
+   * plus an optional context pointer. Always signed-in — not in
+   * PUBLIC_PREFIXES, same posture as Verify. */
+  async sendGuideMessage(messages: GuideMessage[], contextRef?: GuideContextRef): Promise<GuideChatResponse> {
+    return this.request<GuideChatResponse>("/api/v1/guide/chat", {
+      method: "POST",
+      body: JSON.stringify({
+        messages,
+        ...(contextRef ? { context_ref: contextRef } : {}),
+      }),
+    });
   }
 
   /** Sets (or replaces) the family's shared verification code word. */

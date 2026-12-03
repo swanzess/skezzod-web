@@ -118,6 +118,13 @@ export function VerifyGuideClient({ guideId }: { guideId: string }) {
           <div className="mt-8 rounded-2xl bg-soft p-4 text-sm leading-relaxed text-ink">
             {guide.disclaimer}
           </div>
+
+          <Link
+            href={`/guide?context_kind=verify_guide&context_id=${encodeURIComponent(guide.guide_id)}`}
+            className="mt-4 inline-block text-sm font-semibold text-accent"
+          >
+            Still unsure? Ask NeriNest Guide about this →
+          </Link>
         </>
       )}
     </div>
