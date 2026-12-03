@@ -11,6 +11,8 @@ const TOOLS: { href: string; title: string; blurb: string }[] = [
   { href: "/check-center/shopsafe", title: "ShopSafe", blurb: "Check an unfamiliar online storefront before you buy." },
   { href: "/check-center/brand-impersonation", title: "Brand Impersonation", blurb: "Confirm a site is really the brand it claims to be." },
   { href: "/check-center/before-you-pay", title: "Before You Pay", blurb: "Check a payment before you send it, not after." },
+  { href: "/check-center/attachment-inspector", title: "Attachment Inspector", blurb: "Check a file's type, size, and hash before you open it." },
+  { href: "/check-center/app-safety", title: "App Safety Checker", blurb: "Check an app's developer and requested permissions before you install it." },
 ];
 
 export default function CheckCenterHubPage() {

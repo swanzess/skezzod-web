@@ -717,6 +717,20 @@ export interface BeforeYouPayRequest {
   context?: string;
 }
 
+export interface AttachmentInspectionRequest {
+  filename: string;
+  declared_content_type?: string;
+  content_base64: string;
+}
+
+export interface AppSafetyCheckRequest {
+  app_name: string;
+  developer_name?: string;
+  developer_website?: string;
+  app_category?: string;
+  permissions_requested?: string[];
+}
+
 export class ApiError extends Error {
   status: number;
   constructor(status: number, message: string) {
@@ -853,6 +867,20 @@ class NerinestAPI {
 
   async checkBeforeYouPay(req: BeforeYouPayRequest): Promise<CheckerResult> {
     return this.request<CheckerResult>("/api/v1/checkers/before-you-pay", {
+      method: "POST",
+      body: JSON.stringify(req),
+    });
+  }
+
+  async checkAttachment(req: AttachmentInspectionRequest): Promise<CheckerResult> {
+    return this.request<CheckerResult>("/api/v1/checkers/attachment-inspector", {
+      method: "POST",
+      body: JSON.stringify(req),
+    });
+  }
+
+  async checkAppSafety(req: AppSafetyCheckRequest): Promise<CheckerResult> {
+    return this.request<CheckerResult>("/api/v1/checkers/app-safety", {
       method: "POST",
       body: JSON.stringify(req),
     });
