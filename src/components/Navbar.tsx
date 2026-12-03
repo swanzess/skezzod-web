@@ -9,6 +9,11 @@ import { useAuth } from "@/context/AuthContext";
 /** Public marketing nav — only ever shown to signed-out visitors. */
 const MARKETING_LINKS = [
   { href: "/#features", label: "Features" },
+  // Safety Assist is deliberately listed even for signed-out visitors —
+  // item 4 of the 2026-12-02 sign-off requires "free, no registration
+  // barrier": someone in the middle of an urgent situation shouldn't have
+  // to create an account first.
+  { href: "/safety-assist", label: "Safety Assist" },
   { href: "/learn", label: "Learn" },
   { href: "/intel", label: "Intel" },
   // Pricing link pulled until core functionality is fully validated —
@@ -22,6 +27,7 @@ const MARKETING_LINKS = [
 const APP_LINKS = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/check", label: "Check" },
+  { href: "/safety-assist", label: "Safety Assist" },
   { href: "/protection", label: "Protection" },
   { href: "/vault", label: "Vault" },
   { href: "/family", label: "Family" },

@@ -427,6 +427,38 @@ export interface AlertFeedResponse {
 // One shared result envelope, four specialized request shapes — mirrors
 // app/checkers/ on the backend. See CheckerResultCard for rendering.
 
+// ── NeriNest Safety Assist ───────────────────────────────────────────────
+// Deliberately the opposite of RecoveryGuide above: fully static, scripted
+// guidance for the moment something urgent is happening, not the aftermath.
+// Public — no account required (see api.ts request() below: no auth header
+// is forced, and the backend's PUBLIC_PREFIXES allows this path with none).
+
+export type SafetyAssistLinkKind = "internal_route" | "external_url" | "phone";
+
+export interface SafetyAssistLink {
+  label: string;
+  kind: SafetyAssistLinkKind;
+  target: string;
+}
+
+export interface SafetyAssistStep {
+  step_number: number;
+  instruction: string;
+  why?: string | null;
+}
+
+export interface SafetyAssistScenarioSummary {
+  scenario_id: string;
+  title: string;
+  situation: string;
+}
+
+export interface SafetyAssistScenario extends SafetyAssistScenarioSummary {
+  steps: SafetyAssistStep[];
+  related: SafetyAssistLink[];
+  disclaimer: string;
+}
+
 export type CheckerRiskLevel = "very_low" | "low" | "moderate" | "high" | "critical";
 
 export interface CheckerEvidenceItem {
@@ -611,6 +643,20 @@ class NerinestAPI {
       method: "POST",
       body: JSON.stringify(req),
     });
+  }
+
+  // ── NeriNest Safety Assist (v3.5) — public, no account required ────────
+  async listSafetyAssistScenarios(): Promise<SafetyAssistScenarioSummary[]> {
+    const res = await this.request<{ scenarios: SafetyAssistScenarioSummary[] }>(
+      "/api/v1/safety-assist/scenarios"
+    );
+    return res.scenarios;
+  }
+
+  async getSafetyAssistScenario(scenarioId: string): Promise<SafetyAssistScenario> {
+    return this.request<SafetyAssistScenario>(
+      `/api/v1/safety-assist/scenarios/${encodeURIComponent(scenarioId)}`
+    );
   }
 
   /** Sets (or replaces) the family's shared verification code word. */
