@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { PageHero } from "@/components/PageHero";
 import { api, ProtectionSummaryResponse } from "@/lib/api";
+import { sha1Hex } from "@/lib/hash";
 
 function ComingSoonCard({ title, blurb }: { title: string; blurb: string }) {
   return (
@@ -19,19 +20,6 @@ function ComingSoonCard({ title, blurb }: { title: string; blurb: string }) {
       <p className="mt-2 text-sm text-muted">{blurb}</p>
     </div>
   );
-}
-
-/** SHA-1 of the lowercased, trimmed email via the browser's native Web
- *  Crypto — no library needed. The full hash (not just the 5-char
- *  k-anonymity prefix) goes to our own backend, which is the only place
- *  that then forwards just the first 5 chars on to HaveIBeenPwned; see
- *  app/core/breach.py's docstring for the full privacy design. */
-async function sha1Hex(value: string): Promise<string> {
-  const bytes = new TextEncoder().encode(value.trim().toLowerCase());
-  const digest = await crypto.subtle.digest("SHA-1", bytes);
-  return Array.from(new Uint8Array(digest))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
 }
 
 export default function ProtectionPage() {
@@ -59,7 +47,7 @@ export default function ProtectionPage() {
     setChecking(true);
     setCheckError(null);
     try {
-      const hash = await sha1Hex(user.email);
+      const hash = await sha1Hex(user.email.trim().toLowerCase());
       await api.checkEmailBreach(hash);
       const refreshed = await api.getProtectionSummary();
       setSummary(refreshed);
@@ -169,6 +157,20 @@ export default function ProtectionPage() {
           <p className="mt-2 text-sm text-muted">
             Confirm it&apos;s really family on the phone before trusting an urgent request.
           </p>
+        </Link>
+        <Link
+          href="/breach-watch"
+          className="rounded-2xl border border-line/70 p-6 transition hover:border-accent"
+        >
+          <p className="font-display text-lg font-bold text-accent">Breach Watch — full details</p>
+          <p className="mt-2 text-sm text-muted">See which breaches, what data was exposed, and what to do next.</p>
+        </Link>
+        <Link
+          href="/password-checker"
+          className="rounded-2xl border border-line/70 p-6 transition hover:border-accent"
+        >
+          <p className="font-display text-lg font-bold text-accent">Password checker</p>
+          <p className="mt-2 text-sm text-muted">See whether a password has appeared in a known exposure list.</p>
         </Link>
       </div>
     </div>

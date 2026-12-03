@@ -292,6 +292,18 @@ export interface BreachCheckResponse {
   recommended_actions: string[];
 }
 
+// ── Password exposure check (item F) ──────────────────────────────────────
+// Genuine HIBP k-anonymity: we hash the password here in the browser and
+// send only the full SHA-1 digest to our own backend, which forwards just
+// the first 5 characters on to HIBP. Nothing is ever persisted, by either
+// side — see app/core/breach.py's check_password_exposure docstring.
+
+export interface PasswordExposureCheckResponse {
+  exposed: boolean;
+  exposure_count: number;
+  recommended_actions: string[];
+}
+
 // ── Digital vault (v3.4) ───────────────────────────────────────────────────
 
 export type VaultCategory = "password" | "identity" | "financial" | "note" | "emergency" | "recovery";
@@ -985,6 +997,16 @@ class NerinestAPI {
     return this.request<BreachCheckResponse>("/api/v1/breach/check", {
       method: "POST",
       body: JSON.stringify({ email_hash: emailHash }),
+    });
+  }
+
+  /** The password itself never leaves the browser — only its SHA-1 hash
+   *  does, and the hash is discarded server-side right after this one
+   *  request (see src/app/password-checker/page.tsx). */
+  async checkPasswordExposure(passwordSha1: string): Promise<PasswordExposureCheckResponse> {
+    return this.request<PasswordExposureCheckResponse>("/api/v1/breach/check-password", {
+      method: "POST",
+      body: JSON.stringify({ password_sha1: passwordSha1 }),
     });
   }
 

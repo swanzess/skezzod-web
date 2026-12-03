@@ -15,6 +15,8 @@ const FEATURES: { href: string; title: string; blurb: string; status?: string }[
   { href: "/trust-center", title: "Trust Center", blurb: "How detection actually works, what we don't claim, and real service status." },
   { href: "/checkups", title: "Security checkups", blurb: "Device safety, privacy, remote access, travel, subscriptions, and passkey readiness — advisory checklists you check off yourself." },
   { href: "/redaction-preview", title: "Redaction preview", blurb: "Paste in text you're about to share and see what it might be exposing, before you send it." },
+  { href: "/breach-watch", title: "Breach Watch", blurb: "Check whether your sign-in email has turned up in a known data breach." },
+  { href: "/password-checker", title: "Password checker", blurb: "See whether a password has appeared in a known exposure list, before you reuse it." },
   { href: "/toolkit/share", title: "Share to NeriNest", blurb: "Bring suspicious content into one review space." },
   { href: "/check/recovery-guide", title: "Scam recovery assistant", blurb: "Get a clear plan after a suspected scam." },
   { href: "/family", title: "Trusted family circle", blurb: "Ask someone you trust before acting." },
