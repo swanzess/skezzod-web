@@ -12,6 +12,8 @@ const FEATURES: { href: string; title: string; blurb: string; status?: string }[
   { href: "/verify", title: "NeriNest Verify", blurb: "A guided checklist for verifying a business, charity, caller, or job offer yourself, pointing to the real official source." },
   { href: "/guide", title: "NeriNest Guide", blurb: "Ask questions about a verdict you already have, or what to do next — a conversational companion, not a new verdict." },
   { href: "/privacy-receipt", title: "Privacy Receipt", blurb: "What actually happens to your data, feature by feature — written from the code, not a legal template." },
+  { href: "/trust-center", title: "Trust Center", blurb: "How detection actually works, what we don't claim, and real service status." },
+  { href: "/checkups", title: "Security checkups", blurb: "Device safety, privacy, remote access, travel, subscriptions, and passkey readiness — advisory checklists you check off yourself." },
   { href: "/toolkit/share", title: "Share to NeriNest", blurb: "Bring suspicious content into one review space." },
   { href: "/check/recovery-guide", title: "Scam recovery assistant", blurb: "Get a clear plan after a suspected scam." },
   { href: "/family", title: "Trusted family circle", blurb: "Ask someone you trust before acting." },

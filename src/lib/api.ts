@@ -606,6 +606,44 @@ export interface ServiceStatusResponse {
   disclaimer: string;
 }
 
+// ── Device/account security checkups + Passkey readiness (item F) ────────
+// Same shape and auth posture as NeriNest Verify above: an ordinary
+// signed-in toolkit route, no NeriNest-authored verdict, just a checklist
+// of actions the person takes themselves. The one difference: each
+// checklist item's item_id is also a key into ToolkitPreferences.
+// safety_checklist (see ToolkitContext's update()) so items can be checked
+// off and persisted using storage that already exists.
+
+export type CheckupLinkKind = "internal_route" | "external_url";
+
+export interface CheckupResource {
+  label: string;
+  kind: CheckupLinkKind;
+  target: string;
+}
+
+export interface CheckupChecklistItem {
+  item_id: string;
+  instruction: string;
+  why?: string | null;
+}
+
+export interface CheckupGuideSummary {
+  guide_id: string;
+  title: string;
+  summary: string;
+}
+
+export interface CheckupGuide extends CheckupGuideSummary {
+  checklist: CheckupChecklistItem[];
+  resources: CheckupResource[];
+  disclaimer: string;
+}
+
+export interface CheckupListResponse {
+  guides: CheckupGuideSummary[];
+}
+
 export type CheckerRiskLevel = "very_low" | "low" | "moderate" | "high" | "critical";
 
 export interface CheckerEvidenceItem {
@@ -850,6 +888,16 @@ class NerinestAPI {
 
   async getServiceStatus(): Promise<ServiceStatusResponse> {
     return this.request<ServiceStatusResponse>("/api/v1/trust-center/service-status");
+  }
+
+  // ── Device/account security checkups + Passkey readiness (item F) ──────
+  async listCheckupGuides(): Promise<CheckupGuideSummary[]> {
+    const res = await this.request<CheckupListResponse>("/api/v1/checkups/guides");
+    return res.guides;
+  }
+
+  async getCheckupGuide(guideId: string): Promise<CheckupGuide> {
+    return this.request<CheckupGuide>(`/api/v1/checkups/guides/${encodeURIComponent(guideId)}`);
   }
 
   /** Sets (or replaces) the family's shared verification code word. */
