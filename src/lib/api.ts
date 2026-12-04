@@ -743,6 +743,32 @@ export interface IncidentEvidenceListResponse {
   evidence: IncidentEvidenceItem[];
 }
 
+// ── Recovery checklist & progress + incident report export (Milestone 2.3) ─
+
+export interface IncidentChecklistItem {
+  step_number: number;
+  title: string;
+  action: string;
+  who_to_contact?: string | null;
+  phone_or_url?: string | null;
+  urgency: string;
+  done: boolean;
+}
+
+export interface IncidentChecklistResponse {
+  incident_id: string;
+  headline: string;
+  key_warning: string;
+  items: IncidentChecklistItem[];
+}
+
+export interface IncidentReportResponse {
+  incident_id: string;
+  generated_at: string;
+  report_text: string;
+  disclaimer: string;
+}
+
 // ── Device/account security checkups + Passkey readiness (item F) ────────
 // Same shape and auth posture as NeriNest Verify above: an ordinary
 // signed-in toolkit route, no NeriNest-authored verdict, just a checklist
@@ -1143,6 +1169,22 @@ class NerinestAPI {
       `/api/v1/incidents/${encodeURIComponent(incidentId)}/evidence/${encodeURIComponent(evidenceId)}`,
       { method: "DELETE" },
     );
+  }
+
+  // ── Recovery checklist & progress + incident report (v3.7, Milestone 2.3) ──
+  async getIncidentChecklist(incidentId: string): Promise<IncidentChecklistResponse> {
+    return this.request<IncidentChecklistResponse>(`/api/v1/incidents/${encodeURIComponent(incidentId)}/checklist`);
+  }
+
+  async toggleIncidentChecklistItem(incidentId: string, stepNumber: number, done: boolean): Promise<IncidentChecklistResponse> {
+    return this.request<IncidentChecklistResponse>(`/api/v1/incidents/${encodeURIComponent(incidentId)}/checklist`, {
+      method: "PATCH",
+      body: JSON.stringify({ step_number: stepNumber, done }),
+    });
+  }
+
+  async getIncidentReport(incidentId: string): Promise<IncidentReportResponse> {
+    return this.request<IncidentReportResponse>(`/api/v1/incidents/${encodeURIComponent(incidentId)}/report`);
   }
 
   async getRoadmap(): Promise<RoadmapResponse> {

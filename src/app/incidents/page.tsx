@@ -17,8 +17,9 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import {
-  api, ApiError, IncidentEvidenceItem, IncidentEvidenceKind, IncidentStatus,
-  IncidentSummary, IncidentTimelineEvent, IncidentTimelineEventKind,
+  api, ApiError, IncidentChecklistItem, IncidentChecklistResponse, IncidentEvidenceItem,
+  IncidentEvidenceKind, IncidentStatus, IncidentSummary, IncidentTimelineEvent,
+  IncidentTimelineEventKind,
 } from "@/lib/api";
 import { PageHeading } from "@/components/PageHeading";
 
@@ -189,6 +190,55 @@ function IncidentCard({ incident, onChanged }: { incident: IncidentSummary; onCh
   const [evUrl, setEvUrl] = useState("");
   const [evFile, setEvFile] = useState<File | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  const [checklist, setChecklist] = useState<IncidentChecklistResponse | null>(null);
+  const [checklistLoading, setChecklistLoading] = useState(false);
+  const [reportText, setReportText] = useState<string | null>(null);
+  const [reportLoading, setReportLoading] = useState(false);
+
+  async function loadChecklist() {
+    setChecklistLoading(true);
+    setError(null);
+    try {
+      setChecklist(await api.getIncidentChecklist(incident.id));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not load the recovery checklist.");
+    } finally {
+      setChecklistLoading(false);
+    }
+  }
+
+  async function toggleChecklistItem(item: IncidentChecklistItem) {
+    try {
+      setChecklist(await api.toggleIncidentChecklistItem(incident.id, item.step_number, !item.done));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not update that item.");
+    }
+  }
+
+  async function loadReport() {
+    setReportLoading(true);
+    setError(null);
+    try {
+      const res = await api.getIncidentReport(incident.id);
+      setReportText(res.report_text);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not generate the report.");
+    } finally {
+      setReportLoading(false);
+    }
+  }
+
+  function downloadReport() {
+    if (!reportText) return;
+    const blob = new Blob([reportText], { type: "text/plain" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${incident.title.replace(/[^a-z0-9]+/gi, "-").toLowerCase() || "incident"}-report.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
 
   async function loadDetail() {
     setError(null);
@@ -449,6 +499,82 @@ function IncidentCard({ incident, onChanged }: { incident: IncidentSummary; onCh
                 Add evidence
               </button>
             </form>
+          </div>
+
+          <div className="rounded-xl border border-line bg-soft/30 p-3">
+            <p className="text-sm font-bold text-ink">Recovery checklist</p>
+            {checklist === null && (
+              <button
+                type="button" onClick={loadChecklist} disabled={checklistLoading}
+                className="mt-2 rounded-full border border-line px-4 py-1.5 text-xs font-bold text-ink disabled:opacity-50"
+              >
+                {checklistLoading ? "Generating…" : "Show recovery checklist"}
+              </button>
+            )}
+            {checklist !== null && (
+              <div className="mt-2 flex flex-col gap-2">
+                <p className="text-xs font-bold text-ink">{checklist.headline}</p>
+                {checklist.key_warning && (
+                  <p className="text-xs text-muted">{checklist.key_warning}</p>
+                )}
+                <ul className="flex flex-col gap-2">
+                  {checklist.items.map((item) => (
+                    <li key={item.step_number} className="flex items-start gap-2 rounded-lg border border-line bg-bg px-3 py-2">
+                      <input
+                        type="checkbox" checked={item.done}
+                        onChange={() => toggleChecklistItem(item)}
+                        className="mt-0.5"
+                      />
+                      <div>
+                        <p className={`text-xs font-bold ${item.done ? "text-muted line-through" : "text-ink"}`}>
+                          {item.title}
+                        </p>
+                        <p className="text-xs text-muted">{item.action}</p>
+                        {(item.who_to_contact || item.phone_or_url) && (
+                          <p className="mt-0.5 text-[11px] text-muted">
+                            {item.who_to_contact}{item.who_to_contact && item.phone_or_url ? " — " : ""}{item.phone_or_url}
+                          </p>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+
+          <div className="rounded-xl border border-line bg-soft/30 p-3">
+            <p className="text-sm font-bold text-ink">Report</p>
+            {reportText === null && (
+              <button
+                type="button" onClick={loadReport} disabled={reportLoading}
+                className="mt-2 rounded-full border border-line px-4 py-1.5 text-xs font-bold text-ink disabled:opacity-50"
+              >
+                {reportLoading ? "Generating…" : "Export report"}
+              </button>
+            )}
+            {reportText !== null && (
+              <div className="mt-2 flex flex-col gap-2">
+                <pre className="max-h-80 overflow-auto whitespace-pre-wrap rounded-lg border border-line bg-bg p-3 text-[11px] text-ink">
+                  {reportText}
+                </pre>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => navigator.clipboard.writeText(reportText)}
+                    className="rounded-full border border-line px-4 py-1.5 text-xs font-bold text-ink"
+                  >
+                    Copy
+                  </button>
+                  <button
+                    type="button" onClick={downloadReport}
+                    className="rounded-full border border-line px-4 py-1.5 text-xs font-bold text-ink"
+                  >
+                    Download .txt
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}
