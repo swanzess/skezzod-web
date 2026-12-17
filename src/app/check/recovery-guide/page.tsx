@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { api, ApiError, RecoveryGuide } from "@/lib/api";
 
 const URGENCY_STYLE: Record<string, { label: string; color: string }> = {
@@ -10,6 +11,29 @@ const URGENCY_STYLE: Record<string, { label: string; color: string }> = {
   this_week: { label: "This week", color: "var(--accent)" },
   normal: { label: "When you can", color: "var(--muted)" },
 };
+
+// Milestone 2.4 — a manual category picker, so a person who knows what
+// happened to them (not just someone arriving from a decode result) can
+// reach a guide directly. Mirrors the mobile app's ToolkitRecoveryPickerScreen
+// category list exactly (same curated subset of ScamCategoryEnum, same
+// labels/icons), plus the new Account takeover category added this
+// milestone — each platform owns its own copy of this list, same as
+// URGENCY_STYLE above.
+const CATEGORIES: { value: string; label: string; icon: string }[] = [
+  { value: "account_takeover", label: "Account takeover", icon: "🔐" },
+  { value: "delivery_fraud", label: "Delivery fraud", icon: "📦" },
+  { value: "bank_fraud", label: "Bank fraud", icon: "🏦" },
+  { value: "government_impersonation", label: "Government impersonation", icon: "🏛️" },
+  { value: "tech_support", label: "Tech support scam", icon: "💻" },
+  { value: "romance_scam", label: "Romance scam", icon: "💔" },
+  { value: "gift_card_scam", label: "Gift card scam", icon: "🎁" },
+  { value: "investment_fraud", label: "Investment fraud", icon: "📉" },
+  { value: "phishing", label: "Phishing", icon: "🎣" },
+  { value: "job_scam", label: "Job scam", icon: "💼" },
+  { value: "subscription_trap", label: "Subscription trap", icon: "🔁" },
+  { value: "ai_voice_clone", label: "AI voice clone", icon: "🗣️" },
+  { value: "social_media_scam", label: "Social media scam", icon: "📱" },
+];
 
 function readCategoryFromUrl(): string | null {
   try {
@@ -20,10 +44,30 @@ function readCategoryFromUrl(): string | null {
 }
 
 export default function RecoveryGuidePage() {
+  const router = useRouter();
   const [category, setCategory] = useState<string | null>(null);
   const [guide, setGuide] = useState<RecoveryGuide | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+
+  async function loadGuide(cat: string) {
+    setLoading(true);
+    setError(null);
+    try {
+      const g = await api.getRecoveryGuide(cat);
+      setGuide(g);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Couldn't load the recovery guide. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function selectCategory(cat: string) {
+    setCategory(cat);
+    router.replace(`/check/recovery-guide?category=${encodeURIComponent(cat)}`, { scroll: false });
+    void loadGuide(cat);
+  }
 
   useEffect(() => {
     const cat = readCategoryFromUrl();
@@ -59,7 +103,27 @@ export default function RecoveryGuidePage() {
 
       {loading && <p className="mt-8 text-sm text-muted">Loading…</p>}
 
-      {!loading && (!category || error || !guide) && (
+      {!loading && !category && (
+        <>
+          <p className="mt-4 text-sm text-muted">
+            Pick the closest match — you&apos;ll get a step-by-step recovery plan.
+          </p>
+          <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            {CATEGORIES.map((c) => (
+              <button
+                key={c.value}
+                onClick={() => selectCategory(c.value)}
+                className="flex items-center gap-3 rounded-2xl border border-line/70 p-4 text-left transition hover:border-accent hover:bg-soft/50"
+              >
+                <span className="text-xl">{c.icon}</span>
+                <span className="text-sm font-bold text-ink">{c.label}</span>
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+
+      {!loading && category && (error || !guide) && (
         <>
           <p className="mt-4 text-sm text-muted">
             {error ?? "We couldn't find a recovery guide to show here."}
@@ -132,9 +196,22 @@ export default function RecoveryGuidePage() {
             </>
           )}
 
-          <Link href="/check" className="mt-10 inline-block text-sm font-semibold text-accent">
-            ← Check something else
-          </Link>
+          <div className="mt-10 flex flex-wrap gap-x-5 gap-y-2">
+            <button
+              onClick={() => {
+                setGuide(null);
+                setError(null);
+                setCategory(null);
+                router.replace("/check/recovery-guide", { scroll: false });
+              }}
+              className="text-sm font-semibold text-accent"
+            >
+              ← Pick a different situation
+            </button>
+            <Link href="/check" className="text-sm font-semibold text-accent">
+              ← Check something else
+            </Link>
+          </div>
         </>
       )}
     </div>

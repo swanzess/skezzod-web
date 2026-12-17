@@ -7,6 +7,7 @@ import { PageHeading } from "@/components/PageHeading";
 import { EnhancementTile } from "@/components/EnhancementTile";
 
 const FEATURES: { href: string; title: string; blurb: string; status?: string }[] = [
+  { href: "/scam-sos", title: "🆘 Scam SOS", blurb: "Not sure where to start? Tell us what's going on and we'll point you to the right place." },
   { href: "/safety-assist", title: "NeriNest Safety Assist", blurb: "Something doesn't feel right right now? Immediate, step-by-step guidance for 10 urgent situations." },
   { href: "/check-center", title: "Advanced Check Center", blurb: "QR codes, stores, brands, payments, attachments, and apps — checked before you act." },
   { href: "/verify", title: "NeriNest Verify", blurb: "A guided checklist for verifying a business, charity, caller, or job offer yourself, pointing to the real official source." },

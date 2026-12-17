@@ -769,6 +769,27 @@ export interface IncidentReportResponse {
   disclaimer: string;
 }
 
+// ── Scam SOS (Phase 2, Milestone 2.4) ─────────────────────────────────────
+// A single public triage entry point — see app/scam_sos/content.py. Never a
+// re-implementation of the features it points to, just wayfinding.
+
+export type ScamSosLinkKind = "internal_route" | "external_url" | "phone";
+
+export interface ScamSosOption {
+  option_id: string;
+  title: string;
+  situation: string;
+  urgency: string;
+  kind: ScamSosLinkKind;
+  target: string;
+  target_label: string;
+}
+
+export interface ScamSosResponse {
+  options: ScamSosOption[];
+  disclaimer: string;
+}
+
 // ── Device/account security checkups + Passkey readiness (item F) ────────
 // Same shape and auth posture as NeriNest Verify above: an ordinary
 // signed-in toolkit route, no NeriNest-authored verdict, just a checklist
@@ -1185,6 +1206,11 @@ class NerinestAPI {
 
   async getIncidentReport(incidentId: string): Promise<IncidentReportResponse> {
     return this.request<IncidentReportResponse>(`/api/v1/incidents/${encodeURIComponent(incidentId)}/report`);
+  }
+
+  // ── Scam SOS (v3.7, Milestone 2.4) ────────────────────────────────────────
+  async getScamSos(): Promise<ScamSosResponse> {
+    return this.request<ScamSosResponse>("/api/v1/scam-sos");
   }
 
   async getRoadmap(): Promise<RoadmapResponse> {
