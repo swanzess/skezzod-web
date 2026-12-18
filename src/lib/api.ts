@@ -120,6 +120,21 @@ export interface NewsResponse {
   data_note: string;
 }
 
+// ── Intelligence Source Library (Milestone 2.8) ──────────────────────────
+
+export interface SourceItem {
+  id: string;
+  label: string;
+  description: string;
+  homepage_url: string;
+  update_method: string;
+}
+
+export interface SourcesResponse {
+  sources: SourceItem[];
+  data_note: string;
+}
+
 // ── Watch & Learn video library ──────────────────────────────────────────
 
 export interface VideoEntry {
@@ -1096,6 +1111,10 @@ class NerinestAPI {
     if (category) params.set("category", category);
     params.set("limit", String(limit));
     return this.request(`/api/v1/intel/news?${params.toString()}`);
+  }
+
+  async getIntelSources(): Promise<SourcesResponse> {
+    return this.request("/api/v1/intel/sources");
   }
 
   /** Photo/video "is this altered?" check — beta, see DecodeMediaResponse.disclaimer. */

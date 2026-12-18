@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { PageHero } from "@/components/PageHero";
 import { api, StatsResponse, TrendItem } from "@/lib/api";
 
@@ -117,6 +118,13 @@ export default function IntelPage() {
             </div>
             {dataNote && <p className="mt-5 text-xs text-muted">{dataNote}</p>}
           </div>
+
+          <Link
+            href="/intel/sources"
+            className="mt-6 inline-block text-sm font-semibold text-accent hover:underline"
+          >
+            See our sources →
+          </Link>
         </>
       )}
     </div>
