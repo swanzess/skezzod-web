@@ -1056,6 +1056,10 @@ export interface AttachmentInspectionRequest {
   content_base64: string;
 }
 
+export interface EmailAuthenticityRequest {
+  raw_headers: string;
+}
+
 export interface AppSafetyCheckRequest {
   app_name: string;
   developer_name?: string;
@@ -1230,6 +1234,13 @@ class NerinestAPI {
 
   async checkAppSafety(req: AppSafetyCheckRequest): Promise<CheckerResult> {
     return this.request<CheckerResult>("/api/v1/checkers/app-safety", {
+      method: "POST",
+      body: JSON.stringify(req),
+    });
+  }
+
+  async checkEmailAuthenticity(req: EmailAuthenticityRequest): Promise<CheckerResult> {
+    return this.request<CheckerResult>("/api/v1/checkers/email-authenticity", {
       method: "POST",
       body: JSON.stringify(req),
     });
