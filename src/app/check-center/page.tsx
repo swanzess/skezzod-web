@@ -14,6 +14,7 @@ const TOOLS: { href: string; title: string; blurb: string }[] = [
   { href: "/check-center/attachment-inspector", title: "Attachment Inspector", blurb: "Check a file's type, size, and hash before you open it." },
   { href: "/check-center/app-safety", title: "App Safety Checker", blurb: "Check an app's developer and requested permissions before you install it." },
   { href: "/check-center/email-authenticity", title: "Email Authenticity", blurb: "Check an email's headers for SPF/DKIM/DMARC results and sender consistency." },
+  { href: "/check-center/calendar-invite", title: "Calendar Invite Checker", blurb: "Check a calendar invite's meeting link and language before you join." },
 ];
 
 export default function CheckCenterHubPage() {
