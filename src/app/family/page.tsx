@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import {
-  api, ApiError, CircleMember, VaultAccessRequestItem,
+  api, ApiError, CircleMember, HistoryItem, SecondOpinionRequestItem,
+  SecondOpinionValue, VaultAccessRequestItem,
 } from "@/lib/api";
 
 function InviteCard({
@@ -152,8 +153,104 @@ function AcceptCard({ onJoined }: { onJoined: () => void }) {
   );
 }
 
-function MembersList({ members, onRemoved }: { members: CircleMember[]; onRemoved: () => void }) {
+function AskOpinionPanel({
+  member,
+  history,
+  onSent,
+  onClose,
+}: {
+  member: CircleMember;
+  history: HistoryItem[];
+  onSent: () => void;
+  onClose: () => void;
+}) {
+  const [entryId, setEntryId] = useState(history[0]?.id ?? "");
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function send() {
+    if (!entryId) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await api.requestSecondOpinion(member.uid, entryId, note.trim() || undefined);
+      onSent();
+      onClose();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not send that request.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="mt-3 rounded-xl border border-line/70 bg-soft/30 p-4">
+      <p className="text-sm font-semibold text-ink">Ask {member.name} what they think</p>
+      {history.length === 0 ? (
+        <p className="mt-2 text-xs text-muted">
+          You don&rsquo;t have any checks in your history yet — run a check first, then come back here to share it.
+        </p>
+      ) : (
+        <>
+          <label className="mt-3 block text-xs font-bold uppercase tracking-wide text-muted">Which check?</label>
+          <select
+            value={entryId}
+            onChange={(e) => setEntryId(e.target.value)}
+            className="mt-1 w-full rounded-xl border border-line px-3 py-2 text-sm focus:border-accent focus:outline-none"
+          >
+            {history.map((h) => (
+              <option key={h.id} value={h.id}>
+                {h.verdict} — {h.summary.slice(0, 60)}
+              </option>
+            ))}
+          </select>
+          <label className="mt-3 block text-xs font-bold uppercase tracking-wide text-muted">
+            A note for them (optional)
+          </label>
+          <textarea
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            maxLength={500}
+            rows={2}
+            className="mt-1 w-full rounded-xl border border-line px-3 py-2 text-sm focus:border-accent focus:outline-none"
+            placeholder="What do you think about this one?"
+          />
+          <div className="mt-3 flex gap-2">
+            <button
+              onClick={send}
+              disabled={busy}
+              className="rounded-full bg-accent px-4 py-1.5 text-xs font-bold text-bg disabled:opacity-50"
+            >
+              {busy ? "Sending…" : "Send"}
+            </button>
+            <button
+              onClick={onClose}
+              className="rounded-full bg-soft/60 px-4 py-1.5 text-xs font-semibold text-ink/70"
+            >
+              Cancel
+            </button>
+          </div>
+        </>
+      )}
+      {error && <p className="mt-2 text-xs font-semibold text-danger">{error}</p>}
+    </div>
+  );
+}
+
+function MembersList({
+  members,
+  history,
+  onRemoved,
+  onOpinionSent,
+}: {
+  members: CircleMember[];
+  history: HistoryItem[];
+  onRemoved: () => void;
+  onOpinionSent: () => void;
+}) {
   const [busyUid, setBusyUid] = useState<string | null>(null);
+  const [askingUid, setAskingUid] = useState<string | null>(null);
 
   async function remove(uid: string) {
     setBusyUid(uid);
@@ -172,26 +269,42 @@ function MembersList({ members, onRemoved }: { members: CircleMember[]; onRemove
   return (
     <div className="mt-4 flex flex-col divide-y divide-line/50">
       {members.map((m) => (
-        <div key={m.uid} className="flex items-center justify-between gap-3 py-3">
-          <div>
-            <p className="text-sm font-semibold text-ink">{m.name}</p>
-            <p className="text-xs text-muted">Connected {new Date(m.connected_at).toLocaleDateString()}</p>
+        <div key={m.uid} className="py-3">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="text-sm font-semibold text-ink">{m.name}</p>
+              <p className="text-xs text-muted">Connected {new Date(m.connected_at).toLocaleDateString()}</p>
+            </div>
+            <div className="flex items-center gap-3">
+              <Link
+                href={`/toolkit/emergency?owner=${encodeURIComponent(m.uid)}&name=${encodeURIComponent(m.name)}`}
+                className="text-xs font-bold text-accent"
+              >
+                Request vault access
+              </Link>
+              <button
+                onClick={() => setAskingUid(askingUid === m.uid ? null : m.uid)}
+                className="text-xs font-bold text-accent"
+              >
+                Ask for a second opinion
+              </button>
+              <button
+                onClick={() => remove(m.uid)}
+                disabled={busyUid === m.uid}
+                className="text-xs font-semibold text-muted hover:text-danger disabled:opacity-50"
+              >
+                Remove
+              </button>
+            </div>
           </div>
-          <div className="flex items-center gap-3">
-            <Link
-              href={`/toolkit/emergency?owner=${encodeURIComponent(m.uid)}&name=${encodeURIComponent(m.name)}`}
-              className="text-xs font-bold text-accent"
-            >
-              Request vault access
-            </Link>
-            <button
-              onClick={() => remove(m.uid)}
-              disabled={busyUid === m.uid}
-              className="text-xs font-semibold text-muted hover:text-danger disabled:opacity-50"
-            >
-              Remove
-            </button>
-          </div>
+          {askingUid === m.uid && (
+            <AskOpinionPanel
+              member={m}
+              history={history}
+              onSent={onOpinionSent}
+              onClose={() => setAskingUid(null)}
+            />
+          )}
         </div>
       ))}
     </div>
@@ -251,6 +364,126 @@ function IncomingRequests({
   );
 }
 
+const OPINION_LABEL: Record<SecondOpinionValue, string> = {
+  agree: "Agree, this looks like a scam",
+  disagree: "Disagree, this looks fine",
+  not_sure: "Not sure either way",
+};
+
+function IncomingOpinions({
+  requests,
+  onDecided,
+}: {
+  requests: SecondOpinionRequestItem[];
+  onDecided: () => void;
+}) {
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [noteById, setNoteById] = useState<Record<string, string>>({});
+  const pending = requests.filter((r) => r.status === "pending");
+
+  async function answer(id: string, opinion: SecondOpinionValue) {
+    setBusyId(id);
+    try {
+      await api.respondSecondOpinion(id, opinion, noteById[id]?.trim() || undefined);
+      onDecided();
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function decline(id: string) {
+    setBusyId(id);
+    try {
+      await api.declineSecondOpinion(id);
+      onDecided();
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  if (pending.length === 0) return null;
+
+  return (
+    <div className="mt-6 rounded-2xl border border-accent/40 bg-soft/30 p-6">
+      <p className="font-display text-lg font-bold text-accent">Second opinions requested of you</p>
+      <div className="mt-3 flex flex-col gap-3">
+        {pending.map((r) => (
+          <div key={r.id} className="rounded-xl border border-line/70 bg-surface p-4">
+            <p className="text-sm font-semibold text-ink">{r.requester_name} wants your take on a check</p>
+            <p className="mt-1 text-sm text-muted">
+              {r.check.verdict} — &ldquo;{r.check.summary}&rdquo;
+            </p>
+            {r.note && <p className="mt-1 text-sm italic text-muted">&ldquo;{r.note}&rdquo;</p>}
+            <textarea
+              value={noteById[r.id] ?? ""}
+              onChange={(e) => setNoteById((prev) => ({ ...prev, [r.id]: e.target.value }))}
+              maxLength={500}
+              rows={2}
+              placeholder="A note back to them (optional)"
+              className="mt-3 w-full rounded-xl border border-line px-3 py-2 text-sm focus:border-accent focus:outline-none"
+            />
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button
+                onClick={() => answer(r.id, "agree")}
+                disabled={busyId === r.id}
+                className="rounded-full bg-accent px-4 py-1.5 text-xs font-bold text-bg disabled:opacity-50"
+              >
+                Agree, scam
+              </button>
+              <button
+                onClick={() => answer(r.id, "disagree")}
+                disabled={busyId === r.id}
+                className="rounded-full bg-soft/60 px-4 py-1.5 text-xs font-bold text-ink/70 disabled:opacity-50"
+              >
+                Disagree, fine
+              </button>
+              <button
+                onClick={() => answer(r.id, "not_sure")}
+                disabled={busyId === r.id}
+                className="rounded-full bg-soft/60 px-4 py-1.5 text-xs font-bold text-ink/70 disabled:opacity-50"
+              >
+                Not sure
+              </button>
+              <button
+                onClick={() => decline(r.id)}
+                disabled={busyId === r.id}
+                className="rounded-full bg-danger-soft px-4 py-1.5 text-xs font-bold text-danger disabled:opacity-50"
+              >
+                Decline
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function SentOpinions({ requests }: { requests: SecondOpinionRequestItem[] }) {
+  if (requests.length === 0) return null;
+
+  return (
+    <div className="mt-8 rounded-2xl border border-line/70 p-6">
+      <p className="font-display text-lg font-bold text-accent">Second opinions you&rsquo;ve asked for</p>
+      <div className="mt-4 flex flex-col divide-y divide-line/50">
+        {requests.map((r) => (
+          <div key={r.id} className="py-3">
+            <p className="text-sm font-semibold text-ink">
+              Asked {r.responder_name} about: {r.check.verdict} — &ldquo;{r.check.summary}&rdquo;
+            </p>
+            <p className="mt-1 text-xs text-muted">
+              {r.status === "pending" && "Waiting on their reply."}
+              {r.status === "declined" && "They declined to weigh in."}
+              {r.status === "answered" && r.opinion && OPINION_LABEL[r.opinion]}
+            </p>
+            {r.opinion_note && <p className="mt-1 text-sm italic text-muted">&ldquo;{r.opinion_note}&rdquo;</p>}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function FamilyPage() {
   const router = useRouter();
   const { user, loading } = useAuth();
@@ -258,6 +491,9 @@ export default function FamilyPage() {
   const [pendingCode, setPendingCode] = useState<string | null>(null);
   const [pendingExpires, setPendingExpires] = useState<string | null>(null);
   const [incoming, setIncoming] = useState<VaultAccessRequestItem[]>([]);
+  const [history, setHistory] = useState<HistoryItem[]>([]);
+  const [incomingOpinions, setIncomingOpinions] = useState<SecondOpinionRequestItem[]>([]);
+  const [sentOpinions, setSentOpinions] = useState<SecondOpinionRequestItem[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -266,11 +502,20 @@ export default function FamilyPage() {
 
   async function load() {
     try {
-      const [m, reqs] = await Promise.all([api.listCircleMembers(), api.listIncomingVaultAccessRequests()]);
+      const [m, reqs, hist, opinionsIn, opinionsSent] = await Promise.all([
+        api.listCircleMembers(),
+        api.listIncomingVaultAccessRequests(),
+        api.listHistory(),
+        api.listIncomingSecondOpinions(),
+        api.listSentSecondOpinions(),
+      ]);
       setMembers(m.members);
       setPendingCode(m.pending_invite_code);
       setPendingExpires(m.pending_invite_expires_at);
       setIncoming(reqs.requests);
+      setHistory(hist.items);
+      setIncomingOpinions(opinionsIn.requests);
+      setSentOpinions(opinionsSent.requests);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Could not load your family circle.");
     }
@@ -308,6 +553,7 @@ export default function FamilyPage() {
       {error && <p className="mt-4 text-sm font-semibold text-danger">{error}</p>}
 
       <IncomingRequests requests={incoming} onDecided={load} />
+      <IncomingOpinions requests={incomingOpinions} onDecided={load} />
 
       <div className="mt-6 flex flex-col gap-6">
         <InviteCard code={pendingCode} expiresAt={pendingExpires} onRefresh={load} />
@@ -316,8 +562,10 @@ export default function FamilyPage() {
 
       <div className="mt-8 rounded-2xl border border-line/70 p-6">
         <p className="font-display text-lg font-bold text-accent">Your circle</p>
-        <MembersList members={members} onRemoved={load} />
+        <MembersList members={members} history={history} onRemoved={load} onOpinionSent={load} />
       </div>
+
+      <SentOpinions requests={sentOpinions} />
     </div>
   );
 }

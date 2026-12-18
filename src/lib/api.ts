@@ -369,6 +369,35 @@ export interface VaultAccessRequestListResponse {
   requests: VaultAccessRequestItem[];
 }
 
+export type SecondOpinionStatus = "pending" | "answered" | "declined";
+export type SecondOpinionValue = "agree" | "disagree" | "not_sure";
+
+export interface SecondOpinionCheckSnapshot {
+  kind: HistoryKind;
+  verdict: string;
+  summary: string;
+  created_at: string;
+}
+
+export interface SecondOpinionRequestItem {
+  id: string;
+  requester_uid: string;
+  requester_name: string;
+  responder_uid: string;
+  responder_name: string;
+  check: SecondOpinionCheckSnapshot;
+  note: string | null;
+  status: SecondOpinionStatus;
+  opinion: SecondOpinionValue | null;
+  opinion_note: string | null;
+  created_at: string;
+  answered_at: string | null;
+}
+
+export interface SecondOpinionRequestListResponse {
+  requests: SecondOpinionRequestItem[];
+}
+
 // ── Check history (v3.4) ───────────────────────────────────────────────────
 
 export type HistoryKind = "message" | "media" | "phone";
@@ -1386,6 +1415,44 @@ class NerinestAPI {
       method: "POST",
       body: JSON.stringify({ approve }),
     });
+  }
+
+  async requestSecondOpinion(
+    responderUid: string,
+    historyEntryId: string,
+    note?: string,
+  ): Promise<SecondOpinionRequestItem> {
+    return this.request("/api/v1/circle/second-opinion/request", {
+      method: "POST",
+      body: JSON.stringify({
+        responder_uid: responderUid,
+        history_entry_id: historyEntryId,
+        ...(note ? { note } : {}),
+      }),
+    });
+  }
+
+  async listIncomingSecondOpinions(): Promise<SecondOpinionRequestListResponse> {
+    return this.request("/api/v1/circle/second-opinion/requests");
+  }
+
+  async listSentSecondOpinions(): Promise<SecondOpinionRequestListResponse> {
+    return this.request("/api/v1/circle/second-opinion/sent");
+  }
+
+  async respondSecondOpinion(
+    reqId: string,
+    opinion: SecondOpinionValue,
+    opinionNote?: string,
+  ): Promise<SecondOpinionRequestItem> {
+    return this.request(`/api/v1/circle/second-opinion/${encodeURIComponent(reqId)}/respond`, {
+      method: "POST",
+      body: JSON.stringify({ opinion, ...(opinionNote ? { opinion_note: opinionNote } : {}) }),
+    });
+  }
+
+  async declineSecondOpinion(reqId: string): Promise<SecondOpinionRequestItem> {
+    return this.request(`/api/v1/circle/second-opinion/${encodeURIComponent(reqId)}/decline`, { method: "POST" });
   }
 
   // ── Check history ────────────────────────────────────────────────────────
