@@ -4,9 +4,10 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
+import { useToolkit } from "@/context/ToolkitContext";
 import {
   api, ApiError, CheckinRequestItem, CheckinResponseValue, CircleMember,
-  HistoryItem, SecondOpinionRequestItem, SecondOpinionValue,
+  FamilyChallengeResponse, HistoryItem, SecondOpinionRequestItem, SecondOpinionValue,
   VaultAccessRequestItem,
 } from "@/lib/api";
 
@@ -650,6 +651,97 @@ function SentCheckins({ requests }: { requests: CheckinRequestItem[] }) {
   );
 }
 
+function LearningChallengeCard({
+  challenge,
+  onShared,
+}: {
+  challenge: FamilyChallengeResponse | null;
+  onShared: () => void;
+}) {
+  const { prefs, update } = useToolkit();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function toggle() {
+    setBusy(true);
+    setError(null);
+    try {
+      await update({ shares_learning_progress: !prefs.shares_learning_progress });
+      onShared();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not update that setting.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (!challenge) return null;
+
+  const ranked = [challenge.you, ...challenge.members].sort(
+    (a, b) => b.learning_streak_days - a.learning_streak_days,
+  );
+
+  return (
+    <div className="mt-8 rounded-2xl border border-line/70 p-6">
+      <div className="flex items-center justify-between gap-3">
+        <p className="font-display text-lg font-bold text-accent">Family learning challenge</p>
+        <Link href="/learn" className="text-xs font-bold text-accent">
+          Do today&rsquo;s lesson →
+        </Link>
+      </div>
+
+      <div className="mt-4 flex flex-col divide-y divide-line/50">
+        {ranked.map((m) => (
+          <div key={m.uid} className="flex items-center justify-between gap-3 py-2.5">
+            <p className="text-sm font-semibold text-ink">
+              {m.is_you ? "You" : m.name}
+            </p>
+            <div className="flex items-center gap-2">
+              {m.completed_today && (
+                <span className="rounded-full bg-soft px-2 py-0.5 text-[11px] font-bold text-accent">
+                  Done today
+                </span>
+              )}
+              <span className="font-mono text-sm font-bold text-ink">
+                🔥 {m.learning_streak_days}{" "}
+                <span className="font-sans text-xs font-semibold text-muted">
+                  {m.learning_streak_days === 1 ? "day" : "days"}
+                </span>
+              </span>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-4 flex items-start justify-between gap-4 rounded-xl bg-soft/30 p-4">
+        <div>
+          <p className="text-sm font-semibold text-ink">Share my learning streak</p>
+          <p className="mt-0.5 text-xs text-muted">
+            When off, your circle never sees your streak — not even as a zero.
+          </p>
+        </div>
+        <button
+          onClick={toggle}
+          disabled={busy}
+          aria-pressed={prefs.shares_learning_progress}
+          className={`relative h-6 w-11 shrink-0 rounded-full transition disabled:opacity-50 ${
+            prefs.shares_learning_progress ? "bg-accent" : "bg-line"
+          }`}
+        >
+          <span
+            className={`absolute top-0.5 h-5 w-5 rounded-full bg-surface shadow transition-transform ${
+              prefs.shares_learning_progress ? "translate-x-5" : "translate-x-0.5"
+            }`}
+          />
+        </button>
+      </div>
+
+      {error && <p className="mt-2 text-xs font-semibold text-danger">{error}</p>}
+      <p className="mt-3 text-xs text-muted">{challenge.disclaimer}</p>
+    </div>
+  );
+}
+
 export default function FamilyPage() {
   const router = useRouter();
   const { user, loading } = useAuth();
@@ -662,6 +754,7 @@ export default function FamilyPage() {
   const [sentOpinions, setSentOpinions] = useState<SecondOpinionRequestItem[]>([]);
   const [incomingCheckins, setIncomingCheckins] = useState<CheckinRequestItem[]>([]);
   const [sentCheckins, setSentCheckins] = useState<CheckinRequestItem[]>([]);
+  const [challenge, setChallenge] = useState<FamilyChallengeResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -670,15 +763,17 @@ export default function FamilyPage() {
 
   async function load() {
     try {
-      const [m, reqs, hist, opinionsIn, opinionsSent, checkinsIn, checkinsSent] = await Promise.all([
-        api.listCircleMembers(),
-        api.listIncomingVaultAccessRequests(),
-        api.listHistory(),
-        api.listIncomingSecondOpinions(),
-        api.listSentSecondOpinions(),
-        api.listIncomingCheckins(),
-        api.listSentCheckins(),
-      ]);
+      const [m, reqs, hist, opinionsIn, opinionsSent, checkinsIn, checkinsSent, learningChallenge] =
+        await Promise.all([
+          api.listCircleMembers(),
+          api.listIncomingVaultAccessRequests(),
+          api.listHistory(),
+          api.listIncomingSecondOpinions(),
+          api.listSentSecondOpinions(),
+          api.listIncomingCheckins(),
+          api.listSentCheckins(),
+          api.getLearningChallenge(),
+        ]);
       setMembers(m.members);
       setPendingCode(m.pending_invite_code);
       setPendingExpires(m.pending_invite_expires_at);
@@ -688,6 +783,7 @@ export default function FamilyPage() {
       setSentOpinions(opinionsSent.requests);
       setIncomingCheckins(checkinsIn.requests);
       setSentCheckins(checkinsSent.requests);
+      setChallenge(learningChallenge);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Could not load your family circle.");
     }
@@ -749,6 +845,8 @@ export default function FamilyPage() {
           onCheckinSent={load}
         />
       </div>
+
+      <LearningChallengeCard challenge={challenge} onShared={load} />
 
       <SentOpinions requests={sentOpinions} />
       <SentCheckins requests={sentCheckins} />

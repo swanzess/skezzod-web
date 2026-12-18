@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { api, QuizMessage } from "@/lib/api";
 
@@ -26,6 +26,18 @@ export default function SpotTheScamPage() {
   const [answered, setAnswered] = useState(false);
   const [userAnswer, setUserAnswer] = useState<boolean | null>(null);
   const [gameOver, setGameOver] = useState(false);
+  const progressRecorded = useRef(false);
+
+  useEffect(() => {
+    // Records a "quiz" lesson completion once per finished round — this is
+    // what makes the quiz award real, persisted Guard Score (see
+    // learn.py's record_progress). Quiz completions award points but never
+    // move the family learning streak — only the daily lesson does that.
+    if (gameOver && !progressRecorded.current) {
+      progressRecorded.current = true;
+      api.recordLearnProgress("quiz", "spot_the_scam").catch(() => {});
+    }
+  }, [gameOver]);
 
   useEffect(() => {
     let cancelled = false;
@@ -80,6 +92,7 @@ export default function SpotTheScamPage() {
     setAnswered(false);
     setUserAnswer(null);
     setGameOver(false);
+    progressRecorded.current = false;
   }
 
   if (loading) {

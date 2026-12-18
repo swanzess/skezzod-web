@@ -28,6 +28,7 @@ const DEFAULTS: ToolkitPreferences = {
   alert_categories: [],
   safety_checklist: {},
   family_phrase_ack: false,
+  shares_learning_progress: false,
 };
 
 interface ToolkitCtx {

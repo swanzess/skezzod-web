@@ -182,7 +182,15 @@ export default function DailyInoculationPage() {
               return (
                 <button
                   key={opt.id}
-                  onClick={() => !selectedAnswer && setSelectedAnswer(opt.id)}
+                  onClick={() => {
+                    if (selectedAnswer) return;
+                    setSelectedAnswer(opt.id);
+                    // Fire-and-forget: this is what turns "lesson complete" into
+                    // a real, persisted Guard Score + learning-streak update
+                    // (see learn.py's record_progress). A failure here shouldn't
+                    // block the lesson-complete screen the user already earned.
+                    api.recordLearnProgress("daily", lesson.date).catch(() => {});
+                  }}
                   disabled={selectedAnswer !== null}
                   className={`flex w-full items-start gap-3 rounded-xl border p-4 text-left transition ${classes}`}
                 >

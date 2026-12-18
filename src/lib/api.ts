@@ -476,6 +476,7 @@ export interface ToolkitPreferences {
   alert_categories: string[];
   safety_checklist: Record<string, boolean>;
   family_phrase_ack: boolean;
+  shares_learning_progress: boolean;
 }
 
 export interface ToolkitPreferencesUpdate {
@@ -484,6 +485,32 @@ export interface ToolkitPreferencesUpdate {
   alert_categories?: string[];
   safety_checklist?: Record<string, boolean>;
   family_phrase_ack?: boolean;
+  shares_learning_progress?: boolean;
+}
+
+// ── Family learning challenge (Milestone 2.7) ──────────────────────────────
+
+export interface FamilyChallengeMemberStatus {
+  uid: string;
+  name: string;
+  learning_streak_days: number;
+  completed_today: boolean;
+  is_you: boolean;
+}
+
+export interface FamilyChallengeResponse {
+  you: FamilyChallengeMemberStatus;
+  members: FamilyChallengeMemberStatus[];
+  disclaimer: string;
+}
+
+export type LearnLessonType = "daily" | "quiz" | "playbook" | "video";
+
+export interface LearnProgressResponse {
+  guard_score_delta: number;
+  new_guard_score: number;
+  streak_days: number;
+  message: string;
 }
 
 // ── Scam alert feed (Personalized threat alerts) ───────────────────────────
@@ -1560,6 +1587,25 @@ class NerinestAPI {
       method: "PATCH",
       body: JSON.stringify(patch),
     });
+  }
+
+  // ── Family learning challenge (Milestone 2.7) ────────────────────────────
+
+  /** Records a finished lesson for the signed-in caller and persists a real
+   * Guard Score + learning-streak update — only "daily" lessons move the
+   * streak; the others still award Guard Score. */
+  async recordLearnProgress(lessonType: LearnLessonType, lessonId: string): Promise<LearnProgressResponse> {
+    return this.request("/api/v1/learn/progress", {
+      method: "POST",
+      body: JSON.stringify({ lesson_type: lessonType, lesson_id: lessonId }),
+    });
+  }
+
+  /** Your own streak plus any circle member's who has opted in via
+   * shares_learning_progress — a member who hasn't opted in is left out
+   * entirely, never shown with a zero. */
+  async getLearningChallenge(): Promise<FamilyChallengeResponse> {
+    return this.request("/api/v1/circle/learning-challenge");
   }
 
   // ── Personalized threat alerts ───────────────────────────────────────────
