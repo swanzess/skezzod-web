@@ -1119,6 +1119,12 @@ export interface MediaProvenanceRequest {
   content_base64: string;
 }
 
+export interface VoiceDeepfakeCheckRequest {
+  filename: string;
+  declared_content_type?: string;
+  content_base64: string;
+}
+
 export interface SocialProfileSafetyRequest {
   platform?: string;
   profile_name: string;
@@ -1314,6 +1320,13 @@ class NerinestAPI {
 
   async checkMediaProvenance(req: MediaProvenanceRequest): Promise<CheckerResult> {
     return this.request<CheckerResult>("/api/v1/checkers/media-provenance", {
+      method: "POST",
+      body: JSON.stringify(req),
+    });
+  }
+
+  async checkVoiceDeepfake(req: VoiceDeepfakeCheckRequest): Promise<CheckerResult> {
+    return this.request<CheckerResult>("/api/v1/checkers/voice-deepfake", {
       method: "POST",
       body: JSON.stringify(req),
     });
