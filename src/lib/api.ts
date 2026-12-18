@@ -575,6 +575,24 @@ export interface LearnProgressResponse {
   message: string;
 }
 
+// ── My learning journey (Milestone 3.5) ─────────────────────────────────
+
+export interface LearningJourneyEvent {
+  lesson_type: string;
+  lesson_id: string | null;
+  guard_score_delta: number;
+  date: string;
+}
+
+export interface LearningJourneyResponse {
+  guard_score: number;
+  streak_days: number;
+  days_active_this_month: number;
+  completions_this_month: number;
+  recent_events: LearningJourneyEvent[];
+  disclaimer: string;
+}
+
 // ── Scam alert feed (Personalized threat alerts) ───────────────────────────
 
 export interface AlertItem {
@@ -1739,6 +1757,14 @@ class NerinestAPI {
    * entirely, never shown with a zero. */
   async getLearningChallenge(): Promise<FamilyChallengeResponse> {
     return this.request("/api/v1/circle/learning-challenge");
+  }
+
+  // ── My learning journey (Milestone 3.5) ──────────────────────────────────
+
+  /** Real completion history (not just the aggregate score/streak) — see
+   * recordLearnProgress, which is what writes each event this reads back. */
+  async getLearningJourney(): Promise<LearningJourneyResponse> {
+    return this.request("/api/v1/learn/journey");
   }
 
   // ── Personalized threat alerts ───────────────────────────────────────────

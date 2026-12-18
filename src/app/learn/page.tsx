@@ -81,6 +81,16 @@ export default function LearnPage() {
             Five short courses: AI literacy, digital safety foundations, a senior-focused academy, real-pattern stories, and scam psychology.
           </p>
         </Link>
+
+        <Link
+          href="/learn/journey"
+          className="rounded-2xl border border-line/70 p-6 transition hover:border-accent"
+        >
+          <p className="font-display text-xl font-bold text-accent">My Learning Journey →</p>
+          <p className="mt-2 text-sm text-muted">
+            Your real progress — Guard Score, streak, and a history of what you&apos;ve completed.
+          </p>
+        </Link>
       </div>
     </div>
   );
