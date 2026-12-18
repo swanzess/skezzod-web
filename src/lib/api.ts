@@ -164,6 +164,23 @@ export interface RadarResponse {
   data_note: string;
 }
 
+// ── Scam Campaign Tracker (Milestone 2.12) ───────────────────────────────
+
+export interface Campaign {
+  category: string;
+  label: string;
+  item_count: number;
+  severity: string;
+  window_start?: string | null;
+  window_end?: string | null;
+  items: NewsItem[];
+}
+
+export interface CampaignsResponse {
+  campaigns: Campaign[];
+  data_note: string;
+}
+
 // ── Watch & Learn video library ──────────────────────────────────────────
 
 export interface VideoEntry {
@@ -1153,6 +1170,10 @@ class NerinestAPI {
 
   async getScamRadar(limit = 20): Promise<RadarResponse> {
     return this.request(`/api/v1/intel/radar?limit=${limit}`);
+  }
+
+  async getScamCampaigns(): Promise<CampaignsResponse> {
+    return this.request("/api/v1/intel/campaigns");
   }
 
   /** Photo/video "is this altered?" check — beta, see DecodeMediaResponse.disclaimer. */

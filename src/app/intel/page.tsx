@@ -123,6 +123,9 @@ export default function IntelPage() {
             <Link href="/intel/radar" className="text-sm font-semibold text-accent hover:underline">
               Scam Radar (for you) →
             </Link>
+            <Link href="/intel/campaigns" className="text-sm font-semibold text-accent hover:underline">
+              Trending campaigns →
+            </Link>
             <Link href="/intel/sources" className="text-sm font-semibold text-accent hover:underline">
               See our sources →
             </Link>
