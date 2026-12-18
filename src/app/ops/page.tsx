@@ -6,25 +6,25 @@ import Link from "next/link";
 import { getOpsToken, opsSignOut } from "@/lib/opsAuth";
 import { PageHeading } from "@/components/PageHeading";
 
-// The 14-workspace registry from the original Ultimate Operations mockup.
-// Only the first two are actually wired to a live backend + dashboard
-// (app/ops/constants.py's BUILT_WORKSPACES) — the rest are named here only
-// so the hub is honest about what the full Operations Center will
-// eventually cover, exactly like the mockup's own "Not connected" tiles,
-// never presented as if they already work.
+// The original Ultimate Operations mockup had 14 raw concept cards. Reading
+// that mockup directly (2026-12-18) showed they consolidate into 9 real
+// admin workspaces once related concepts are merged — the same
+// consolidation workspaces 1 & 3 already did (Intelligence+Editorial,
+// Security+System health). Only the built ones are wired to a live
+// backend + dashboard (app/ops/constants.py's BUILT_WORKSPACES) — the rest
+// are named here only so the hub is honest about what's still to come,
+// exactly like the mockup's own "Not connected" tiles, never presented as
+// if they already work.
 const WORKSPACES: { title: string; blurb: string; href?: string }[] = [
   { title: "Threat Intelligence & Editorial", blurb: "Review, correct, and retract public threat-intel feed items.", href: "/ops/threat-intel" },
-  { title: "AI Management", blurb: "Not built yet." },
-  { title: "Detection Quality & AI", blurb: "Not built yet — deferred pending real-world detection telemetry." },
-  { title: "Customer Support", blurb: "Not built yet." },
+  { title: "Detection Quality & AI Operations", blurb: "Not built yet — deferred pending real-world detection telemetry." },
   { title: "System Health & Security", blurb: "Non-secret config/feature-flag state and the cross-workspace admin audit log.", href: "/ops/system-health" },
-  { title: "Privacy", blurb: "Not built yet." },
-  { title: "Moderation", blurb: "Not built yet." },
-  { title: "Business Analytics", blurb: "Not built yet." },
-  { title: "Financial Operations", blurb: "Not built yet." },
-  { title: "Product Management", blurb: "Not built yet." },
-  { title: "Access Management", blurb: "Not built yet." },
-  { title: "Vendor Management", blurb: "Not built yet." },
+  { title: "Access & Vendor Management", blurb: "The admin roster and the vendor-evaluation matrix, as live read-only data.", href: "/ops/access-vendor" },
+  { title: "Privacy Operations", blurb: "Retention, deletion-cascade, and encryption-review posture, at a glance.", href: "/ops/privacy" },
+  { title: "Product & Platform Management", blurb: "Feature-flag and entitlement state — read-only, never a toggle.", href: "/ops/product" },
+  { title: "Customer Support Operations", blurb: "Not built yet — no ticketing/support data model exists yet." },
+  { title: "Business & Financial Operations", blurb: "Not built yet — sequenced for after Stripe/billing." },
+  { title: "Moderation", blurb: "Not built yet — blocked on Community Reporting's public activation." },
 ];
 
 export default function OpsHubPage() {
@@ -58,7 +58,7 @@ export default function OpsHubPage() {
         <PageHeading
           eyebrow="NeriNest / Internal"
           title="Operations Center"
-          description="14 workspaces total, per the 2026-12-02 sign-off — built one at a time, as each is actually ready."
+          description="9 workspaces, consolidated from the 2026-12-02 sign-off's mockup — built one at a time, as each is actually ready."
         />
         <button
           onClick={() => {

@@ -13,7 +13,12 @@
 import { ENV } from "./env";
 import { getOpsToken } from "./opsAuth";
 
-export type OpsWorkspace = "threat_intel_editorial" | "system_health_security";
+export type OpsWorkspace =
+  | "threat_intel_editorial"
+  | "system_health_security"
+  | "access_vendor_management"
+  | "privacy_operations"
+  | "product_platform_management";
 
 export interface OpsThreatIntelItem {
   id: string;
@@ -52,6 +57,45 @@ export interface OpsSystemHealthOverview {
   app_check_enforcing: boolean;
   community_reporting_enabled: boolean;
   stripe_configured: boolean;
+  rate_limit_free: number;
+  rate_limit_paid: number;
+}
+
+export interface OpsAccessAdmin {
+  uid: string;
+  role: string;
+  workspaces: string[];
+}
+
+export interface OpsVendorEntry {
+  capability: string;
+  internally_buildable_slice: string;
+  vendor_dependent_slice: string;
+  recommended_vendor: string;
+  status: string;
+}
+
+export interface OpsPrivacyOverview {
+  account_deletion_cascades_to_mirrored_copies: boolean;
+  personal_vault_encrypted_at_rest: boolean;
+  personal_vault_security_reviewed: boolean;
+  personal_vault_review_open_findings: number;
+  infra_level_ttl_collections: string[];
+  application_level_expiry_collections: string[];
+  no_ttl_or_expiry_mechanism: string[];
+  community_reporting_submission_enabled: boolean;
+}
+
+export interface OpsFeatureFlag {
+  name: string;
+  enabled: boolean;
+  note: string;
+}
+
+export interface OpsProductOverview {
+  feature_flags: OpsFeatureFlag[];
+  free_daily_checks: number;
+  paid_daily_cap: number;
   rate_limit_free: number;
   rate_limit_paid: number;
 }
@@ -147,5 +191,44 @@ export async function systemHealthOverview(): Promise<OpsSystemHealthOverview> {
 
 export async function systemHealthAuditLog(): Promise<OpsAuditLogEntry[]> {
   const data = await opsRequest<{ entries: OpsAuditLogEntry[] }>("/api/v1/ops/system-health/audit-log");
+  return data.entries;
+}
+
+// ── Workspace 4 — Access & Vendor Management ────────────────────────────────
+
+export async function listOpsAdmins(): Promise<OpsAccessAdmin[]> {
+  const data = await opsRequest<{ admins: OpsAccessAdmin[] }>("/api/v1/ops/access-vendor/admins");
+  return data.admins;
+}
+
+export async function listVendorEntries(): Promise<OpsVendorEntry[]> {
+  const data = await opsRequest<{ vendors: OpsVendorEntry[] }>("/api/v1/ops/access-vendor/vendors");
+  return data.vendors;
+}
+
+export async function accessVendorAuditLog(): Promise<OpsAuditLogEntry[]> {
+  const data = await opsRequest<{ entries: OpsAuditLogEntry[] }>("/api/v1/ops/access-vendor/audit-log");
+  return data.entries;
+}
+
+// ── Workspace 5 — Privacy Operations ────────────────────────────────────────
+
+export async function privacyOverview(): Promise<OpsPrivacyOverview> {
+  return opsRequest<OpsPrivacyOverview>("/api/v1/ops/privacy/overview");
+}
+
+export async function privacyAuditLog(): Promise<OpsAuditLogEntry[]> {
+  const data = await opsRequest<{ entries: OpsAuditLogEntry[] }>("/api/v1/ops/privacy/audit-log");
+  return data.entries;
+}
+
+// ── Workspace 6 — Product & Platform Management ─────────────────────────────
+
+export async function productOverview(): Promise<OpsProductOverview> {
+  return opsRequest<OpsProductOverview>("/api/v1/ops/product/overview");
+}
+
+export async function productAuditLog(): Promise<OpsAuditLogEntry[]> {
+  const data = await opsRequest<{ entries: OpsAuditLogEntry[] }>("/api/v1/ops/product/audit-log");
   return data.entries;
 }
