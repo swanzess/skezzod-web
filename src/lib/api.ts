@@ -666,6 +666,29 @@ export interface VerifyGuide extends VerifyGuideSummary {
   disclaimer: string;
 }
 
+// ── Learning Tracks (Milestone 3.4) ──────────────────────────────────────
+
+export interface LearningTrackSummary {
+  track_id: string;
+  title: string;
+  tagline: string;
+  icon: string;
+  lesson_count: number;
+}
+
+export interface LearningTrackLesson {
+  id: string;
+  title: string;
+  summary: string;
+  body: string[];
+  key_takeaways: string[];
+  estimated_minutes: number;
+}
+
+export interface LearningTrack extends LearningTrackSummary {
+  lessons: LearningTrackLesson[];
+}
+
 // ── NeriNest Guide (v3.5, item 2) ────────────────────────────────────────
 // The one genuinely conversational feature in the app. Stateless on the
 // backend — the client resends the whole thread each turn (GuideMessage[])
@@ -1279,6 +1302,16 @@ class NerinestAPI {
 
   async getVerifyGuide(guideId: string): Promise<VerifyGuide> {
     return this.request<VerifyGuide>(`/api/v1/verify/guides/${encodeURIComponent(guideId)}`);
+  }
+
+  // ── Learning Tracks (Milestone 3.4) — public, no account required ──────
+  async listLearningTracks(): Promise<LearningTrackSummary[]> {
+    const res = await this.request<{ tracks: LearningTrackSummary[] }>("/api/v1/learn/tracks");
+    return res.tracks;
+  }
+
+  async getLearningTrack(trackId: string): Promise<LearningTrack> {
+    return this.request<LearningTrack>(`/api/v1/learn/tracks/${encodeURIComponent(trackId)}`);
   }
 
   // ── NeriNest Guide (v3.5) ────────────────────────────────────────────────

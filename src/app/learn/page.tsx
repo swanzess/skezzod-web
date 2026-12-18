@@ -71,6 +71,16 @@ export default function LearnPage() {
             Curated briefings from FTC, FBI, AARP, and CFPB on today&apos;s most active scams.
           </p>
         </Link>
+
+        <Link
+          href="/learn/tracks"
+          className="rounded-2xl border border-line/70 p-6 transition hover:border-accent"
+        >
+          <p className="font-display text-xl font-bold text-accent">Learning Tracks →</p>
+          <p className="mt-2 text-sm text-muted">
+            Five short courses: AI literacy, digital safety foundations, a senior-focused academy, real-pattern stories, and scam psychology.
+          </p>
+        </Link>
       </div>
     </div>
   );
