@@ -1112,6 +1112,8 @@ export interface AppSafetyCheckRequest {
   developer_website?: string;
   app_category?: string;
   permissions_requested?: string[];
+  apk_filename?: string;
+  apk_content_base64?: string;
 }
 
 export interface MediaProvenanceRequest {
