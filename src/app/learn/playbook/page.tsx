@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { api, PlaybookEntry } from "@/lib/api";
+import { ListenAndSaveControls } from "@/components/ListenAndSaveControls";
 
 const CATEGORIES = ["All", "Financial", "Government", "AI-Powered", "Social", "Tech"] as const;
 
@@ -166,6 +167,22 @@ export default function ScamPlaybookPage() {
                         </div>
                       </div>
                     )}
+
+                    <ListenAndSaveControls
+                      text={[
+                        scam.name,
+                        scam.hook,
+                        "How it starts:",
+                        scam.how_it_starts,
+                        "Psychological hook:",
+                        scam.psychological_hook,
+                        "Red flags:",
+                        ...scam.red_flags,
+                        "What to do:",
+                        scam.what_to_do,
+                      ].join("\n\n")}
+                      filename={`${scam.id}.txt`}
+                    />
                   </div>
                 )}
               </div>

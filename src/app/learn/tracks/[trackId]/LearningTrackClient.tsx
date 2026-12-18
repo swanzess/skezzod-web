@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { api, ApiError, LearningTrack } from "@/lib/api";
+import { ListenAndSaveControls } from "@/components/ListenAndSaveControls";
 
 export function LearningTrackClient({ trackId }: { trackId: string }) {
   const [track, setTrack] = useState<LearningTrack | null>(null);
@@ -74,6 +75,11 @@ export function LearningTrackClient({ trackId }: { trackId: string }) {
                     ))}
                   </ul>
                 </div>
+
+                <ListenAndSaveControls
+                  text={[lesson.title, lesson.summary, ...lesson.body, "Key takeaways:", ...lesson.key_takeaways].join("\n\n")}
+                  filename={`${lesson.id}.txt`}
+                />
               </div>
             ))}
           </div>
