@@ -1125,6 +1125,12 @@ export interface VoiceDeepfakeCheckRequest {
   content_base64: string;
 }
 
+export interface ReverseImageCheckRequest {
+  filename: string;
+  declared_content_type?: string;
+  content_base64: string;
+}
+
 export interface SocialProfileSafetyRequest {
   platform?: string;
   profile_name: string;
@@ -1327,6 +1333,13 @@ class NerinestAPI {
 
   async checkVoiceDeepfake(req: VoiceDeepfakeCheckRequest): Promise<CheckerResult> {
     return this.request<CheckerResult>("/api/v1/checkers/voice-deepfake", {
+      method: "POST",
+      body: JSON.stringify(req),
+    });
+  }
+
+  async checkReverseImage(req: ReverseImageCheckRequest): Promise<CheckerResult> {
+    return this.request<CheckerResult>("/api/v1/checkers/reverse-image", {
       method: "POST",
       body: JSON.stringify(req),
     });

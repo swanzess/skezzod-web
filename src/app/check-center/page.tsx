@@ -18,6 +18,7 @@ const TOOLS: { href: string; title: string; blurb: string }[] = [
   { href: "/check-center/media-provenance", title: "Media Provenance", blurb: "See a photo or video's signed Content Credentials (C2PA) record, if it has one." },
   { href: "/check-center/social-profile-safety", title: "Social Media Safety Checker", blurb: "Check a profile, match, or DM for scam language and classic catfishing storylines." },
   { href: "/check-center/voice-deepfake", title: "Voice/Deepfake Analysis", blurb: "Check a voice clip for signs of AI-generated or cloned speech." },
+  { href: "/check-center/reverse-image", title: "Reverse Image Verification", blurb: "Check where else a photo appears online — useful for spotting a reused or stolen profile picture." },
 ];
 
 export default function CheckCenterHubPage() {
