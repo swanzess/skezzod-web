@@ -1113,6 +1113,19 @@ export interface AppSafetyCheckRequest {
   permissions_requested?: string[];
 }
 
+export interface MediaProvenanceRequest {
+  filename: string;
+  content_base64: string;
+}
+
+export interface SocialProfileSafetyRequest {
+  platform?: string;
+  profile_name: string;
+  profile_link?: string;
+  message_text?: string;
+  claims_made?: string[];
+}
+
 export class ApiError extends Error {
   status: number;
   constructor(status: number, message: string) {
@@ -1293,6 +1306,20 @@ class NerinestAPI {
 
   async checkCalendarInvite(req: CalendarInviteCheckRequest): Promise<CheckerResult> {
     return this.request<CheckerResult>("/api/v1/checkers/calendar-invite", {
+      method: "POST",
+      body: JSON.stringify(req),
+    });
+  }
+
+  async checkMediaProvenance(req: MediaProvenanceRequest): Promise<CheckerResult> {
+    return this.request<CheckerResult>("/api/v1/checkers/media-provenance", {
+      method: "POST",
+      body: JSON.stringify(req),
+    });
+  }
+
+  async checkSocialProfileSafety(req: SocialProfileSafetyRequest): Promise<CheckerResult> {
+    return this.request<CheckerResult>("/api/v1/checkers/social-profile-safety", {
       method: "POST",
       body: JSON.stringify(req),
     });

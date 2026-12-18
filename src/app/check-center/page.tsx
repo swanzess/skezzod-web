@@ -15,6 +15,8 @@ const TOOLS: { href: string; title: string; blurb: string }[] = [
   { href: "/check-center/app-safety", title: "App Safety Checker", blurb: "Check an app's developer and requested permissions before you install it." },
   { href: "/check-center/email-authenticity", title: "Email Authenticity", blurb: "Check an email's headers for SPF/DKIM/DMARC results and sender consistency." },
   { href: "/check-center/calendar-invite", title: "Calendar Invite Checker", blurb: "Check a calendar invite's meeting link and language before you join." },
+  { href: "/check-center/media-provenance", title: "Media Provenance", blurb: "See a photo or video's signed Content Credentials (C2PA) record, if it has one." },
+  { href: "/check-center/social-profile-safety", title: "Social Media Safety Checker", blurb: "Check a profile, match, or DM for scam language and classic catfishing storylines." },
 ];
 
 export default function CheckCenterHubPage() {

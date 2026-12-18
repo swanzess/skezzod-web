@@ -58,10 +58,13 @@ export default function OpsSignInPage() {
     return (
       <div className="mx-auto flex min-h-[60vh] max-w-md flex-col justify-center px-5 py-16">
         <h1 className="font-display text-2xl font-bold text-accent">Signed in</h1>
-        <p className="mt-2 text-sm text-muted">
-          Operations Center workspaces aren&apos;t wired into this page yet — that&apos;s next. Your session is active
-          and ready for them.
-        </p>
+        <p className="mt-2 text-sm text-muted">Your Operations Center session is active.</p>
+        <a
+          href="/ops"
+          className="mt-6 inline-block rounded-full bg-accent px-5 py-3 text-center text-sm font-bold text-bg transition hover:bg-accent/90"
+        >
+          Go to Operations Center
+        </a>
       </div>
     );
   }
