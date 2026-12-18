@@ -128,6 +128,7 @@ export interface SourceItem {
   description: string;
   homepage_url: string;
   update_method: string;
+  country: string; // ISO 3166-1 alpha-2 (Milestone 2.11: international sources)
 }
 
 export interface SourcesResponse {
