@@ -154,6 +154,15 @@ export interface EngineStatusResponse {
   data_note: string;
 }
 
+// ── Scam Radar (Milestone 2.10) ──────────────────────────────────────────
+
+export interface RadarResponse {
+  personalized: boolean;
+  top_categories: string[];
+  items: NewsItem[];
+  data_note: string;
+}
+
 // ── Watch & Learn video library ──────────────────────────────────────────
 
 export interface VideoEntry {
@@ -485,6 +494,7 @@ export interface HistoryItem {
   verdict: string;
   summary: string;
   created_at: string;
+  category?: string | null;
 }
 
 export interface HistoryListResponse {
@@ -1140,6 +1150,10 @@ class NerinestAPI {
     return this.request("/api/v1/intel/engine-status");
   }
 
+  async getScamRadar(limit = 20): Promise<RadarResponse> {
+    return this.request(`/api/v1/intel/radar?limit=${limit}`);
+  }
+
   /** Photo/video "is this altered?" check — beta, see DecodeMediaResponse.disclaimer. */
   async decodeMedia(req: DecodeMediaRequest): Promise<DecodeMediaResponse> {
     return this.request<DecodeMediaResponse>("/api/v1/decode/media", {
@@ -1599,10 +1613,10 @@ class NerinestAPI {
 
   // ── Check history ────────────────────────────────────────────────────────
 
-  async logHistory(kind: HistoryKind, verdict: string, summary: string): Promise<HistoryLogResponse> {
+  async logHistory(kind: HistoryKind, verdict: string, summary: string, category?: string | null): Promise<HistoryLogResponse> {
     return this.request("/api/v1/history/log", {
       method: "POST",
-      body: JSON.stringify({ kind, verdict, summary }),
+      body: JSON.stringify({ kind, verdict, summary, category: category ?? null }),
     });
   }
 

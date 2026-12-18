@@ -51,8 +51,8 @@ function saveMediaVerdict(payload: unknown) {
  *  pattern this app already uses for breach-check-then-refresh-summary. A
  *  failure here never surfaces to the user — history is a convenience on
  *  top of the check, not a condition of it. */
-function logHistory(kind: "message" | "media" | "phone", verdict: string, summary: string) {
-  void api.logHistory(kind, verdict, summary.slice(0, 200)).catch(() => {});
+function logHistory(kind: "message" | "media" | "phone", verdict: string, summary: string, category?: string | null) {
+  void api.logHistory(kind, verdict, summary.slice(0, 200), category).catch(() => {});
 }
 
 export default function CheckPage() {
@@ -88,7 +88,7 @@ export default function CheckPage() {
     try {
       const res = await api.decode({ content: content.trim(), input_type: "text" });
       setResult(res);
-      logHistory("message", res.verdict, res.summary || res.category);
+      logHistory("message", res.verdict, res.summary || res.category, res.category);
     } catch (err) {
       if (err instanceof ApiError && err.status === 429) {
         setMsgError(err.message);

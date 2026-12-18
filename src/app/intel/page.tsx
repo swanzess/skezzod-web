@@ -119,7 +119,10 @@ export default function IntelPage() {
             {dataNote && <p className="mt-5 text-xs text-muted">{dataNote}</p>}
           </div>
 
-          <div className="mt-6 flex gap-4">
+          <div className="mt-6 flex flex-wrap gap-4">
+            <Link href="/intel/radar" className="text-sm font-semibold text-accent hover:underline">
+              Scam Radar (for you) →
+            </Link>
             <Link href="/intel/sources" className="text-sm font-semibold text-accent hover:underline">
               See our sources →
             </Link>
