@@ -119,12 +119,14 @@ export default function IntelPage() {
             {dataNote && <p className="mt-5 text-xs text-muted">{dataNote}</p>}
           </div>
 
-          <Link
-            href="/intel/sources"
-            className="mt-6 inline-block text-sm font-semibold text-accent hover:underline"
-          >
-            See our sources →
-          </Link>
+          <div className="mt-6 flex gap-4">
+            <Link href="/intel/sources" className="text-sm font-semibold text-accent hover:underline">
+              See our sources →
+            </Link>
+            <Link href="/intel/engine-status" className="text-sm font-semibold text-accent hover:underline">
+              Engine status →
+            </Link>
+          </div>
         </>
       )}
     </div>

@@ -135,6 +135,25 @@ export interface SourcesResponse {
   data_note: string;
 }
 
+// ── Intelligence engine status (Milestone 2.9) ───────────────────────────
+
+export interface SourceEngineStatus {
+  id: string;
+  label: string;
+  fetched: number;
+  relevant: number;
+  new: number;
+  errored: boolean;
+}
+
+export interface EngineStatusResponse {
+  has_run: boolean;
+  last_run_at?: string | null;
+  total_new_last_run: number;
+  sources: SourceEngineStatus[];
+  data_note: string;
+}
+
 // ── Watch & Learn video library ──────────────────────────────────────────
 
 export interface VideoEntry {
@@ -1115,6 +1134,10 @@ class NerinestAPI {
 
   async getIntelSources(): Promise<SourcesResponse> {
     return this.request("/api/v1/intel/sources");
+  }
+
+  async getIntelEngineStatus(): Promise<EngineStatusResponse> {
+    return this.request("/api/v1/intel/engine-status");
   }
 
   /** Photo/video "is this altered?" check — beta, see DecodeMediaResponse.disclaimer. */
