@@ -10,6 +10,7 @@ const STATUS_STYLE: Record<string, { bg: string; fg: string }> = {
   pending: { bg: "#FFF4E5", fg: "#B45309" },
   approved: { bg: "#EAF6EE", fg: "#1A7A4A" },
   denied: { bg: "var(--danger-soft)", fg: "var(--danger)" },
+  expired: { bg: "#F1F1F1", fg: "#6B7280" },
 };
 
 function RequestAccessForm({ ownerUid, ownerName }: { ownerUid: string; ownerName: string }) {
@@ -161,14 +162,25 @@ function EmergencyVaultAccess() {
         {sent.length === 0 && <p className="mt-2 text-sm text-muted">You haven&apos;t requested anyone&apos;s vault.</p>}
         <div className="mt-3 flex flex-col gap-2">
           {sent.map((r) => (
-            <div key={r.id} className="flex items-center justify-between gap-3 rounded-xl border border-line/50 p-3">
-              <p className="text-sm text-ink/80">To owner</p>
-              <span
-                className="rounded-full px-3 py-1 text-xs font-bold capitalize"
-                style={{ backgroundColor: STATUS_STYLE[r.status]?.bg, color: STATUS_STYLE[r.status]?.fg }}
-              >
-                {r.status}
-              </span>
+            <div key={r.id} className="rounded-xl border border-line/50 p-3">
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-sm text-ink/80">To owner</p>
+                <span
+                  className="rounded-full px-3 py-1 text-xs font-bold capitalize"
+                  style={{ backgroundColor: STATUS_STYLE[r.status]?.bg, color: STATUS_STYLE[r.status]?.fg }}
+                >
+                  {r.status}
+                </span>
+              </div>
+              {r.status === "approved" && (
+                <p className="mt-2 text-xs text-muted">
+                  They still need to share the information with you directly — nothing unlocks automatically in the
+                  app.
+                </p>
+              )}
+              {r.status === "expired" && (
+                <p className="mt-2 text-xs text-muted">This request timed out before they decided. Send a new one if you still need it.</p>
+              )}
             </div>
           ))}
         </div>

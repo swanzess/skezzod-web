@@ -413,7 +413,7 @@ export interface CircleMemberListResponse {
   pending_invite_expires_at: string | null;
 }
 
-export type VaultAccessStatus = "pending" | "approved" | "denied";
+export type VaultAccessStatus = "pending" | "approved" | "denied" | "expired";
 
 export interface VaultAccessRequestItem {
   id: string;
@@ -424,6 +424,7 @@ export interface VaultAccessRequestItem {
   reason: string | null;
   created_at: string;
   decided_at: string | null;
+  expires_at: string;
 }
 
 export interface VaultAccessRequestListResponse {
