@@ -398,6 +398,49 @@ export interface SecondOpinionRequestListResponse {
   requests: SecondOpinionRequestItem[];
 }
 
+export type FamilyPlanLinkKind = "internal_route" | "external_url";
+
+export interface FamilySafetyPlanItem {
+  item_id: string;
+  instruction: string;
+  why: string | null;
+}
+
+export interface FamilySafetyPlanResource {
+  label: string;
+  kind: FamilyPlanLinkKind;
+  target: string;
+}
+
+export interface FamilySafetyPlanResponse {
+  title: string;
+  summary: string;
+  checklist: FamilySafetyPlanItem[];
+  resources: FamilySafetyPlanResource[];
+  disclaimer: string;
+}
+
+export type CheckinStatus = "pending" | "responded";
+export type CheckinResponseValue = "im_ok" | "need_help";
+
+export interface CheckinRequestItem {
+  id: string;
+  requester_uid: string;
+  requester_name: string;
+  responder_uid: string;
+  responder_name: string;
+  note: string | null;
+  status: CheckinStatus;
+  response: CheckinResponseValue | null;
+  response_note: string | null;
+  created_at: string;
+  responded_at: string | null;
+}
+
+export interface CheckinRequestListResponse {
+  requests: CheckinRequestItem[];
+}
+
 // ── Check history (v3.4) ───────────────────────────────────────────────────
 
 export type HistoryKind = "message" | "media" | "phone";
@@ -1453,6 +1496,36 @@ class NerinestAPI {
 
   async declineSecondOpinion(reqId: string): Promise<SecondOpinionRequestItem> {
     return this.request(`/api/v1/circle/second-opinion/${encodeURIComponent(reqId)}/decline`, { method: "POST" });
+  }
+
+  async getFamilySafetyPlan(): Promise<FamilySafetyPlanResponse> {
+    return this.request("/api/v1/circle/safety-plan");
+  }
+
+  async requestCheckin(responderUid: string, note?: string): Promise<CheckinRequestItem> {
+    return this.request("/api/v1/circle/checkin/request", {
+      method: "POST",
+      body: JSON.stringify({ responder_uid: responderUid, ...(note ? { note } : {}) }),
+    });
+  }
+
+  async listIncomingCheckins(): Promise<CheckinRequestListResponse> {
+    return this.request("/api/v1/circle/checkin/requests");
+  }
+
+  async listSentCheckins(): Promise<CheckinRequestListResponse> {
+    return this.request("/api/v1/circle/checkin/sent");
+  }
+
+  async respondCheckin(
+    reqId: string,
+    response: CheckinResponseValue,
+    responseNote?: string,
+  ): Promise<CheckinRequestItem> {
+    return this.request(`/api/v1/circle/checkin/${encodeURIComponent(reqId)}/respond`, {
+      method: "POST",
+      body: JSON.stringify({ response, ...(responseNote ? { response_note: responseNote } : {}) }),
+    });
   }
 
   // ── Check history ────────────────────────────────────────────────────────

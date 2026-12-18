@@ -5,8 +5,9 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import {
-  api, ApiError, CircleMember, HistoryItem, SecondOpinionRequestItem,
-  SecondOpinionValue, VaultAccessRequestItem,
+  api, ApiError, CheckinRequestItem, CheckinResponseValue, CircleMember,
+  HistoryItem, SecondOpinionRequestItem, SecondOpinionValue,
+  VaultAccessRequestItem,
 } from "@/lib/api";
 
 function InviteCard({
@@ -238,19 +239,86 @@ function AskOpinionPanel({
   );
 }
 
+function CheckinPanel({
+  member,
+  onSent,
+  onClose,
+}: {
+  member: CircleMember;
+  onSent: () => void;
+  onClose: () => void;
+}) {
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function send() {
+    setBusy(true);
+    setError(null);
+    try {
+      await api.requestCheckin(member.uid, note.trim() || undefined);
+      onSent();
+      onClose();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not send that check-in request.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="mt-3 rounded-xl border border-line/70 bg-soft/30 p-4">
+      <p className="text-sm font-semibold text-ink">Ask {member.name} to check in</p>
+      <p className="mt-1 text-xs text-muted">
+        This sends a one-time ping — it&rsquo;s not a location share or a recurring schedule.
+      </p>
+      <label className="mt-3 block text-xs font-bold uppercase tracking-wide text-muted">
+        A note for them (optional)
+      </label>
+      <textarea
+        value={note}
+        onChange={(e) => setNote(e.target.value)}
+        maxLength={500}
+        rows={2}
+        className="mt-1 w-full rounded-xl border border-line px-3 py-2 text-sm focus:border-accent focus:outline-none"
+        placeholder="Just checking in — are you ok?"
+      />
+      <div className="mt-3 flex gap-2">
+        <button
+          onClick={send}
+          disabled={busy}
+          className="rounded-full bg-accent px-4 py-1.5 text-xs font-bold text-bg disabled:opacity-50"
+        >
+          {busy ? "Sending…" : "Send"}
+        </button>
+        <button
+          onClick={onClose}
+          className="rounded-full bg-soft/60 px-4 py-1.5 text-xs font-semibold text-ink/70"
+        >
+          Cancel
+        </button>
+      </div>
+      {error && <p className="mt-2 text-xs font-semibold text-danger">{error}</p>}
+    </div>
+  );
+}
+
 function MembersList({
   members,
   history,
   onRemoved,
   onOpinionSent,
+  onCheckinSent,
 }: {
   members: CircleMember[];
   history: HistoryItem[];
   onRemoved: () => void;
   onOpinionSent: () => void;
+  onCheckinSent: () => void;
 }) {
   const [busyUid, setBusyUid] = useState<string | null>(null);
   const [askingUid, setAskingUid] = useState<string | null>(null);
+  const [checkinUid, setCheckinUid] = useState<string | null>(null);
 
   async function remove(uid: string) {
     setBusyUid(uid);
@@ -289,6 +357,12 @@ function MembersList({
                 Ask for a second opinion
               </button>
               <button
+                onClick={() => setCheckinUid(checkinUid === m.uid ? null : m.uid)}
+                className="text-xs font-bold text-accent"
+              >
+                Ask to check in
+              </button>
+              <button
                 onClick={() => remove(m.uid)}
                 disabled={busyUid === m.uid}
                 className="text-xs font-semibold text-muted hover:text-danger disabled:opacity-50"
@@ -303,6 +377,13 @@ function MembersList({
               history={history}
               onSent={onOpinionSent}
               onClose={() => setAskingUid(null)}
+            />
+          )}
+          {checkinUid === m.uid && (
+            <CheckinPanel
+              member={m}
+              onSent={onCheckinSent}
+              onClose={() => setCheckinUid(null)}
             />
           )}
         </div>
@@ -484,6 +565,91 @@ function SentOpinions({ requests }: { requests: SecondOpinionRequestItem[] }) {
   );
 }
 
+function IncomingCheckins({
+  requests,
+  onAnswered,
+}: {
+  requests: CheckinRequestItem[];
+  onAnswered: () => void;
+}) {
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [noteById, setNoteById] = useState<Record<string, string>>({});
+  const pending = requests.filter((r) => r.status === "pending");
+
+  async function answer(id: string, response: CheckinResponseValue) {
+    setBusyId(id);
+    try {
+      await api.respondCheckin(id, response, noteById[id]?.trim() || undefined);
+      onAnswered();
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  if (pending.length === 0) return null;
+
+  return (
+    <div className="mt-6 rounded-2xl border border-accent/40 bg-soft/30 p-6">
+      <p className="font-display text-lg font-bold text-accent">Someone&rsquo;s checking in on you</p>
+      <div className="mt-3 flex flex-col gap-3">
+        {pending.map((r) => (
+          <div key={r.id} className="rounded-xl border border-line/70 bg-surface p-4">
+            <p className="text-sm font-semibold text-ink">{r.requester_name} wants to know you&rsquo;re ok</p>
+            {r.note && <p className="mt-1 text-sm italic text-muted">&ldquo;{r.note}&rdquo;</p>}
+            <textarea
+              value={noteById[r.id] ?? ""}
+              onChange={(e) => setNoteById((prev) => ({ ...prev, [r.id]: e.target.value }))}
+              maxLength={500}
+              rows={2}
+              placeholder="A note back to them (optional)"
+              className="mt-3 w-full rounded-xl border border-line px-3 py-2 text-sm focus:border-accent focus:outline-none"
+            />
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button
+                onClick={() => answer(r.id, "im_ok")}
+                disabled={busyId === r.id}
+                className="rounded-full bg-accent px-4 py-1.5 text-xs font-bold text-bg disabled:opacity-50"
+              >
+                I&rsquo;m ok
+              </button>
+              <button
+                onClick={() => answer(r.id, "need_help")}
+                disabled={busyId === r.id}
+                className="rounded-full bg-danger-soft px-4 py-1.5 text-xs font-bold text-danger disabled:opacity-50"
+              >
+                I need help
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function SentCheckins({ requests }: { requests: CheckinRequestItem[] }) {
+  if (requests.length === 0) return null;
+
+  return (
+    <div className="mt-8 rounded-2xl border border-line/70 p-6">
+      <p className="font-display text-lg font-bold text-accent">Check-ins you&rsquo;ve sent</p>
+      <div className="mt-4 flex flex-col divide-y divide-line/50">
+        {requests.map((r) => (
+          <div key={r.id} className="py-3">
+            <p className="text-sm font-semibold text-ink">Asked {r.responder_name} to check in</p>
+            <p className="mt-1 text-xs text-muted">
+              {r.status === "pending" && "Waiting to hear back."}
+              {r.status === "responded" && r.response === "im_ok" && "They said they're ok."}
+              {r.status === "responded" && r.response === "need_help" && "They said they need help."}
+            </p>
+            {r.response_note && <p className="mt-1 text-sm italic text-muted">&ldquo;{r.response_note}&rdquo;</p>}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function FamilyPage() {
   const router = useRouter();
   const { user, loading } = useAuth();
@@ -494,6 +660,8 @@ export default function FamilyPage() {
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [incomingOpinions, setIncomingOpinions] = useState<SecondOpinionRequestItem[]>([]);
   const [sentOpinions, setSentOpinions] = useState<SecondOpinionRequestItem[]>([]);
+  const [incomingCheckins, setIncomingCheckins] = useState<CheckinRequestItem[]>([]);
+  const [sentCheckins, setSentCheckins] = useState<CheckinRequestItem[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -502,12 +670,14 @@ export default function FamilyPage() {
 
   async function load() {
     try {
-      const [m, reqs, hist, opinionsIn, opinionsSent] = await Promise.all([
+      const [m, reqs, hist, opinionsIn, opinionsSent, checkinsIn, checkinsSent] = await Promise.all([
         api.listCircleMembers(),
         api.listIncomingVaultAccessRequests(),
         api.listHistory(),
         api.listIncomingSecondOpinions(),
         api.listSentSecondOpinions(),
+        api.listIncomingCheckins(),
+        api.listSentCheckins(),
       ]);
       setMembers(m.members);
       setPendingCode(m.pending_invite_code);
@@ -516,6 +686,8 @@ export default function FamilyPage() {
       setHistory(hist.items);
       setIncomingOpinions(opinionsIn.requests);
       setSentOpinions(opinionsSent.requests);
+      setIncomingCheckins(checkinsIn.requests);
+      setSentCheckins(checkinsSent.requests);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Could not load your family circle.");
     }
@@ -548,12 +720,19 @@ export default function FamilyPage() {
         >
           Family safety phrase →
         </Link>
+        <Link
+          href="/family/safety-plan"
+          className="rounded-full border border-line px-4 py-2 text-xs font-bold text-ink/70 transition hover:border-accent hover:text-accent"
+        >
+          Family safety plan →
+        </Link>
       </div>
 
       {error && <p className="mt-4 text-sm font-semibold text-danger">{error}</p>}
 
       <IncomingRequests requests={incoming} onDecided={load} />
       <IncomingOpinions requests={incomingOpinions} onDecided={load} />
+      <IncomingCheckins requests={incomingCheckins} onAnswered={load} />
 
       <div className="mt-6 flex flex-col gap-6">
         <InviteCard code={pendingCode} expiresAt={pendingExpires} onRefresh={load} />
@@ -562,10 +741,17 @@ export default function FamilyPage() {
 
       <div className="mt-8 rounded-2xl border border-line/70 p-6">
         <p className="font-display text-lg font-bold text-accent">Your circle</p>
-        <MembersList members={members} history={history} onRemoved={load} onOpinionSent={load} />
+        <MembersList
+          members={members}
+          history={history}
+          onRemoved={load}
+          onOpinionSent={load}
+          onCheckinSent={load}
+        />
       </div>
 
       <SentOpinions requests={sentOpinions} />
+      <SentCheckins requests={sentCheckins} />
     </div>
   );
 }
