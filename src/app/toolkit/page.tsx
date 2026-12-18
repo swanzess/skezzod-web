@@ -32,6 +32,10 @@ const FEATURES: { href: string; title: string; blurb: string; status?: string }[
   { href: "/toolkit/digest", title: "Weekly safety digest", blurb: "A concise view of activity and learning." },
   { href: "/toolkit/emergency", title: "Emergency vault access", blurb: "Plan controlled access for a trusted person." },
   { href: "/toolkit/language", title: "Language preferences", blurb: "Make safety guidance easier to understand." },
+  { href: "/checkers/job-offer", title: "Job Offer Checker", blurb: "Got a job offer that feels off? Check it for common job-scam patterns." },
+  { href: "/checkers/investment", title: "Investment Checker", blurb: "Considering an investment opportunity? Check it for common investment-scam patterns." },
+  { href: "/checkers/romance", title: "Romance Checker", blurb: "Something feel off about someone you're talking to online? Check for common romance-scam patterns." },
+  { href: "/checkers/marketplace", title: "Marketplace Checker", blurb: "Buying or selling online? Check a listing or buyer/seller for common marketplace-scam patterns." },
 ];
 
 export default function ToolkitHubPage() {
