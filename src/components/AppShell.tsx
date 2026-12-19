@@ -35,6 +35,13 @@ const NAV: NavItem[] = [
 // tap away from the sidebar-replacement "More" sheet.
 const MOBILE_PRIMARY = ["/dashboard", "/check", "/protection", "/vault", "/account"];
 
+// The pages reachable directly from the sidebar/tab bar — these are
+// destinations you navigate *to*, not *through*, so they never show a back
+// control. Everything else (every checker, every Check Center/Operations
+// Center/Toolkit/Learn sub-page, every guide) is one or more clicks deep
+// from one of these and gets a back button — see BackButton below.
+const TOP_LEVEL_PATHS = new Set<string>([...NAV.map((n) => n.href), "/toolkit"]);
+
 function isActive(pathname: string, href: string) {
   return href === "/dashboard" ? pathname === "/dashboard" : pathname.startsWith(href);
 }
@@ -84,6 +91,50 @@ function SECTION_LABEL(pathname: string): string {
   return match ? match.label : "Workspace";
 }
 
+function BackArrowIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width={19} height={19} fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M19 12H5 M11 18l-6-6 6-6" />
+    </svg>
+  );
+}
+
+/** Shown on every page that isn't one of the sidebar/tab-bar destinations
+ *  themselves (see TOP_LEVEL_PATHS) — i.e. every checker, guide, workspace
+ *  and other "function" a person clicks into from a hub page. Tries a real
+ *  browser-history back first (so the hub page a person actually came from
+ *  reopens exactly as they left it); if nothing happens within a beat —
+ *  a fresh tab, a bookmark, a deep link with no history behind it — it
+ *  falls back to Dashboard instead of leaving the button inert. This is
+ *  checked by comparing the URL rather than any Next.js/browser internals,
+ *  so it keeps working regardless of how either one changes history state
+ *  under the hood. */
+function BackButton({ pathname }: { pathname: string }) {
+  const router = useRouter();
+
+  if (TOP_LEVEL_PATHS.has(pathname)) return null;
+
+  function handleBack() {
+    const before = window.location.pathname;
+    router.back();
+    window.setTimeout(() => {
+      if (window.location.pathname === before) {
+        router.push("/dashboard");
+      }
+    }, 150);
+  }
+
+  return (
+    <button
+      onClick={handleBack}
+      aria-label="Go back"
+      className="-ml-1.5 flex items-center justify-center rounded-full p-1.5 text-muted transition hover:bg-soft/60 hover:text-accent"
+    >
+      <BackArrowIcon />
+    </button>
+  );
+}
+
 function AppHeader({ pathname }: { pathname: string }) {
   const { signOut } = useAuth();
   const router = useRouter();
@@ -95,10 +146,13 @@ function AppHeader({ pathname }: { pathname: string }) {
 
   return (
     <header className="sticky top-0 z-10 flex h-[68px] items-center justify-between border-b border-line/70 bg-surface/90 px-5 backdrop-blur md:h-[78px] md:pl-[calc(232px+34px)] md:pr-8">
-      <div className="flex items-center gap-3 md:hidden">
-        <Logo height={24} href="/dashboard" />
+      <div className="flex items-center gap-2">
+        <BackButton pathname={pathname} />
+        <div className="flex items-center gap-3 md:hidden">
+          <Logo height={24} href="/dashboard" />
+        </div>
+        <span className="hidden text-sm text-muted md:inline">Personal security / {SECTION_LABEL(pathname)}</span>
       </div>
-      <span className="hidden text-sm text-muted md:inline">Personal security / {SECTION_LABEL(pathname)}</span>
       <div className="flex items-center gap-3">
         <Link href="/account" className="hidden rounded-full bg-accent px-4 py-2 text-xs font-bold text-bg transition hover:bg-accent/90 md:inline-block">
           Account
