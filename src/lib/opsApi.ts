@@ -18,7 +18,8 @@ export type OpsWorkspace =
   | "system_health_security"
   | "access_vendor_management"
   | "privacy_operations"
-  | "product_platform_management";
+  | "product_platform_management"
+  | "moderation";
 
 export interface OpsThreatIntelItem {
   id: string;
@@ -98,6 +99,32 @@ export interface OpsProductOverview {
   paid_daily_cap: number;
   rate_limit_free: number;
   rate_limit_paid: number;
+}
+
+export interface OpsModerationPiiFinding {
+  kind: string; // "email" | "phone" | "ssn_like" | "card_like"
+  count: number;
+}
+
+export interface OpsModerationQueueItem {
+  report_id: string;
+  raw_description: string;
+  redacted_description: string;
+  pii_findings: OpsModerationPiiFinding[];
+  matched_category: string;
+  matched_signals: string[];
+  matched_urls: string[];
+  corroboration_count: number;
+  created_at: string;
+}
+
+export interface CommunityReportPublicView {
+  report_id: string;
+  category: string;
+  redacted_description: string;
+  matched_signals: string[];
+  corroboration_count: number;
+  published_at: string;
 }
 
 export class OpsApiError extends Error {
@@ -230,5 +257,31 @@ export async function productOverview(): Promise<OpsProductOverview> {
 
 export async function productAuditLog(): Promise<OpsAuditLogEntry[]> {
   const data = await opsRequest<{ entries: OpsAuditLogEntry[] }>("/api/v1/ops/product/audit-log");
+  return data.entries;
+}
+
+// ── Workspace 9 — Moderation (Community Reporting human review) ────────────
+
+export async function listModerationQueue(): Promise<OpsModerationQueueItem[]> {
+  const data = await opsRequest<{ items: OpsModerationQueueItem[] }>("/api/v1/ops/moderation/queue");
+  return data.items;
+}
+
+export async function approveReport(reportId: string): Promise<CommunityReportPublicView> {
+  return opsRequest<CommunityReportPublicView>(
+    `/api/v1/ops/moderation/${encodeURIComponent(reportId)}/approve`,
+    { method: "POST" }
+  );
+}
+
+export async function rejectReport(reportId: string): Promise<void> {
+  await opsRequest<{ report_id: string; status: string }>(
+    `/api/v1/ops/moderation/${encodeURIComponent(reportId)}/reject`,
+    { method: "POST" }
+  );
+}
+
+export async function moderationAuditLog(): Promise<OpsAuditLogEntry[]> {
+  const data = await opsRequest<{ entries: OpsAuditLogEntry[] }>("/api/v1/ops/moderation/audit-log");
   return data.entries;
 }

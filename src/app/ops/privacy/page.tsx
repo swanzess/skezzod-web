@@ -99,7 +99,7 @@ export default function PrivacyDashboard() {
                 {overview.personal_vault_review_open_findings}
               </p>
             </div>
-            <StatusTile label="Community reporting submission" on={overview.community_reporting_submission_enabled} okWhenOn={false} />
+            <StatusTile label="Community reporting submission" on={overview.community_reporting_submission_enabled} />
           </div>
 
           <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">

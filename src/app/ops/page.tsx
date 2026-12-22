@@ -24,7 +24,7 @@ const WORKSPACES: { title: string; blurb: string; href?: string }[] = [
   { title: "Product & Platform Management", blurb: "Feature-flag and entitlement state — read-only, never a toggle.", href: "/ops/product" },
   { title: "Customer Support Operations", blurb: "Not built yet — no ticketing/support data model exists yet." },
   { title: "Business & Financial Operations", blurb: "Not built yet — sequenced for after Stripe/billing." },
-  { title: "Moderation", blurb: "Not built yet — blocked on Community Reporting's public activation." },
+  { title: "Moderation", blurb: "Human review queue for Community Reporting — approve (publish) or reject every submission.", href: "/ops/moderation" },
 ];
 
 export default function OpsHubPage() {
