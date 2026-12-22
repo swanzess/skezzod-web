@@ -37,6 +37,7 @@ const APP_LINKS = [
   { href: "/toolkit", label: "Toolkit" },
   { href: "/learn", label: "Learn" },
   { href: "/intel", label: "Intel" },
+  { href: "/community-reports", label: "Report a Scam" },
 ];
 
 export function Navbar() {

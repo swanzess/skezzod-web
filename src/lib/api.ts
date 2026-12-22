@@ -859,6 +859,27 @@ export interface ReportingDirectoryResponse {
   disclaimer: string;
 }
 
+// ── Community Reporting (item 6) ────────────────────────────────────────
+// Public activation, 2026-12-22: every submission goes through a
+// pre-publish human review queue (Operations Center workspace 9, see
+// app/ops/moderation.py) — nothing here is shown anywhere until a
+// moderator approves it. See app/api/v1/routes/community_reports.py.
+
+export interface CommunityReportSubmitResponse {
+  report_id: string;
+  status: string;
+  message: string;
+}
+
+export interface CommunityReportPublicView {
+  report_id: string;
+  category: string;
+  redacted_description: string;
+  matched_signals: string[];
+  corroboration_count: number;
+  published_at: string;
+}
+
 // ── Incident timeline & evidence (Phase 2, Milestone 2.2) ─────────────────
 // A person's own, editable record of one scam/fraud episode — distinct
 // from check history (what was checked) and from the AI-generated recovery
@@ -1415,6 +1436,23 @@ class NerinestAPI {
   // ── Reporting & Contacts directory (v3.7, Phase 2, Milestone 2.1) ───────
   async getReportingDirectory(): Promise<ReportingDirectoryResponse> {
     return this.request<ReportingDirectoryResponse>("/api/v1/reporting-directory");
+  }
+
+  // ── Community Reporting (item 6) ────────────────────────────────────────
+  async submitCommunityReport(description: string): Promise<CommunityReportSubmitResponse> {
+    return this.request<CommunityReportSubmitResponse>("/api/v1/community-reports", {
+      method: "POST",
+      body: JSON.stringify({ description }),
+    });
+  }
+
+  /** Public, anonymized, moderator-approved only — no auth required, same
+   * as getNews/getTrends. */
+  async getPublishedCommunityReports(): Promise<CommunityReportPublicView[]> {
+    const res = await this.request<{ items: CommunityReportPublicView[] }>(
+      "/api/v1/community-reports/published"
+    );
+    return res.items;
   }
 
   // ── Incident timeline & evidence (v3.7, Phase 2, Milestone 2.2) ─────────
