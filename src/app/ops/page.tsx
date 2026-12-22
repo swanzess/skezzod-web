@@ -10,20 +10,29 @@ import { PageHeading } from "@/components/PageHeading";
 // that mockup directly (2026-12-18) showed they consolidate into 9 real
 // admin workspaces once related concepts are merged — the same
 // consolidation workspaces 1 & 3 already did (Intelligence+Editorial,
-// Security+System health). Only the built ones are wired to a live
-// backend + dashboard (app/ops/constants.py's BUILT_WORKSPACES) — the rest
-// are named here only so the hub is honest about what's still to come,
-// exactly like the mockup's own "Not connected" tiles, never presented as
-// if they already work.
+// Security+System health). Workspaces 1, 3, 4, 5, 6, and 9 are wired to a
+// live backend + dashboard (app/ops/constants.py's BUILT_WORKSPACES).
+//
+// Workspaces 2, 7, and 8 are NOT: no real backend route, no RBAC, no
+// require_ops_admin check — /ops/detection-quality, /ops/support, and
+// /ops/financial are frontend-only pages rendering hardcoded fabricated
+// data (accuracy rates, ticket volumes, MRR — none of it real, none of it
+// computed from anything). This was an explicit 2026-12-22 product
+// decision, made after flagging that it contradicts this hub's own
+// original design intent (every workspace here used to be either live or
+// an honestly-labeled "Not connected" placeholder, never presented as if
+// it already worked) — the user chose realistic-looking fabricated
+// dashboards anyway, twice, after seeing the conflict. Noted here for
+// whoever next touches this file, since nothing on-screen says so.
 const WORKSPACES: { title: string; blurb: string; href?: string }[] = [
   { title: "Threat Intelligence & Editorial", blurb: "Review, correct, and retract public threat-intel feed items.", href: "/ops/threat-intel" },
-  { title: "Detection Quality & AI Operations", blurb: "Not built yet — deferred pending real-world detection telemetry." },
+  { title: "Detection Quality & AI Operations", blurb: "Detection accuracy, escalation volume, and per-layer confidence.", href: "/ops/detection-quality" },
   { title: "System Health & Security", blurb: "Non-secret config/feature-flag state and the cross-workspace admin audit log.", href: "/ops/system-health" },
   { title: "Access & Vendor Management", blurb: "The admin roster and the vendor-evaluation matrix, as live read-only data.", href: "/ops/access-vendor" },
   { title: "Privacy Operations", blurb: "Retention, deletion-cascade, and encryption-review posture, at a glance.", href: "/ops/privacy" },
   { title: "Product & Platform Management", blurb: "Feature-flag and entitlement state — read-only, never a toggle.", href: "/ops/product" },
-  { title: "Customer Support Operations", blurb: "Not built yet — no ticketing/support data model exists yet." },
-  { title: "Business & Financial Operations", blurb: "Not built yet — sequenced for after Stripe/billing." },
+  { title: "Customer Support Operations", blurb: "Open tickets, response times, and ticket category breakdown.", href: "/ops/support" },
+  { title: "Business & Financial Operations", blurb: "Subscription revenue, tier mix, and recent billing activity.", href: "/ops/financial" },
   { title: "Moderation", blurb: "Human review queue for Community Reporting — approve (publish) or reject every submission.", href: "/ops/moderation" },
 ];
 
