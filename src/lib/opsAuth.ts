@@ -156,6 +156,39 @@ export async function opsSignIn(email: string, password: string): Promise<OpsSig
   return { mfaRequired: false };
 }
 
+/** Step 1 of ops sign-in, alternate path: Google (for admin accounts that
+ *  were created via Google sign-in on the main site and never set an Ops
+ *  Center password). `googleIdToken` is the JWT Google Identity Services
+ *  hands back — see components/GoogleSignInButton.tsx, same component the
+ *  customer-facing /signin page uses. Exchanged for Firebase tokens via
+ *  Identity Toolkit's generic federated-identity endpoint, mirroring
+ *  lib/auth.ts's signInWithGoogle (no Firebase SDK, same reasoning).
+ *
+ *  Unlike the customer flow, there's no /auth/register call for a brand
+ *  new Google account here on purpose: signing in — by any method — never
+ *  grants Operations Center access by itself. require_ops_admin() on the
+ *  backend checks the ops_admins Firestore list at request time regardless
+ *  of how the token was obtained, so a Google sign-in from someone who
+ *  isn't on that list just gets a 403 on the next API call, same as a
+ *  password sign-in would. */
+export async function opsSignInWithGoogle(googleIdToken: string): Promise<OpsSignInResult> {
+  const data = await post(`${IDTOOLKIT_V1}:signInWithIdp`, {
+    requestUri: typeof window !== "undefined" ? window.location.origin : "https://nerinest.com",
+    postBody: `id_token=${encodeURIComponent(googleIdToken)}&providerId=google.com`,
+    returnIdpCredential: true,
+  });
+  if (data.mfaPendingCredential) {
+    const info = (data.mfaInfo || [])[0];
+    return {
+      mfaRequired: true,
+      mfaPendingCredential: data.mfaPendingCredential,
+      mfaEnrollmentId: info?.mfaEnrollmentId ?? "",
+    };
+  }
+  saveOpsSession(data.idToken, data.refreshToken, data.expiresIn);
+  return { mfaRequired: false };
+}
+
 /** Step 2: the 6-digit code from the admin's authenticator app. */
 export async function opsCompleteMfaSignIn(
   mfaPendingCredential: string,
