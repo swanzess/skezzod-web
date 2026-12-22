@@ -7,13 +7,14 @@ import { useAuth } from "@/context/AuthContext";
 import { billingService } from "@/lib/billing";
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 import { TwoFactorPrompt } from "@/components/TwoFactorPrompt";
+import { NativeMfaPrompt } from "@/components/NativeMfaPrompt";
 import { AuthHero } from "@/components/AuthHero";
 import { PlanId } from "@/lib/plans";
 
 function SignUpForm() {
   const router = useRouter();
   const params = useSearchParams();
-  const { signUp, signInWithGoogle, twoFactorPending } = useAuth();
+  const { signUp, signInWithGoogle, twoFactorPending, nativeMfaPending } = useAuth();
   const planParam = (params.get("plan") as PlanId | null) ?? "free";
 
   const [name, setName] = useState("");
@@ -36,7 +37,7 @@ function SignUpForm() {
     setBusy(true);
     try {
       const result = await signUp(name.trim(), email.trim(), password, planParam);
-      if (!result.twoFactorRequired) await afterAuth();
+      if (!result.twoFactorRequired && !result.nativeMfaRequired) await afterAuth();
       else setBusy(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
@@ -49,12 +50,16 @@ function SignUpForm() {
     setBusy(true);
     try {
       const result = await signInWithGoogle(idToken);
-      if (!result.twoFactorRequired) await afterAuth();
+      if (!result.twoFactorRequired && !result.nativeMfaRequired) await afterAuth();
       else setBusy(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
       setBusy(false);
     }
+  }
+
+  if (nativeMfaPending) {
+    return <NativeMfaPrompt onDone={() => void afterAuth()} />;
   }
 
   if (twoFactorPending) {

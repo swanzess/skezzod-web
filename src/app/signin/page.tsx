@@ -6,11 +6,12 @@ import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 import { TwoFactorPrompt } from "@/components/TwoFactorPrompt";
+import { NativeMfaPrompt } from "@/components/NativeMfaPrompt";
 import { AuthHero } from "@/components/AuthHero";
 
 export default function SignInPage() {
   const router = useRouter();
-  const { signIn, signInWithGoogle, twoFactorPending } = useAuth();
+  const { signIn, signInWithGoogle, twoFactorPending, nativeMfaPending } = useAuth();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -23,7 +24,7 @@ export default function SignInPage() {
     setBusy(true);
     try {
       const result = await signIn(email.trim(), password);
-      if (!result.twoFactorRequired) router.push("/dashboard");
+      if (!result.twoFactorRequired && !result.nativeMfaRequired) router.push("/dashboard");
       setBusy(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
@@ -36,12 +37,16 @@ export default function SignInPage() {
     setBusy(true);
     try {
       const result = await signInWithGoogle(idToken);
-      if (!result.twoFactorRequired) router.push("/dashboard");
+      if (!result.twoFactorRequired && !result.nativeMfaRequired) router.push("/dashboard");
       setBusy(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
       setBusy(false);
     }
+  }
+
+  if (nativeMfaPending) {
+    return <NativeMfaPrompt onDone={() => router.push("/dashboard")} />;
   }
 
   if (twoFactorPending) {

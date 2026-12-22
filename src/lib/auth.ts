@@ -8,6 +8,7 @@ import { ENV } from "./env";
 import { storage } from "./storage";
 
 const FB_BASE = "https://identitytoolkit.googleapis.com/v1/accounts";
+const IDTOOLKIT_V2 = "https://identitytoolkit.googleapis.com/v2/accounts";
 const API = ENV.API_URL.replace(/\/$/, "");
 
 export interface SkezzodUser {
@@ -33,6 +34,12 @@ function friendlyError(msg: string): string {
   if (msg.includes("INVALID_IDP_RESPONSE")) return "Google sign-in didn't go through. Please try again.";
   if (msg.includes("CREDENTIAL_TOO_OLD_LOGIN_AGAIN")) return "For your security, please sign out and back in, then try again.";
   if (msg.includes("USER_NOT_FOUND")) return "Session expired. Please sign in again.";
+  if (msg.includes("INVALID_CODE") || msg.toLowerCase().includes("invalid-verification-code")) {
+    return "That code didn't work. Please try again.";
+  }
+  if (msg.includes("SESSION_EXPIRED") || msg.includes("INVALID_SESSION_INFO")) {
+    return "That didn't go through in time. Please sign in again.";
+  }
   return "Something went wrong. Please try again.";
 }
 
@@ -43,6 +50,21 @@ async function fbRequest(endpoint: string, body: object) {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ ...body, returnSecureToken: true }),
+  });
+  const data = await res.json();
+  if (data.error) throw new Error(friendlyError(data.error.message ?? ""));
+  return data;
+}
+
+// v2 endpoint used only for finishing a native-MFA challenge (see
+// completeMfaSignIn below) — everything else in this file is v1.
+async function fbRequestV2(path: string, body: object) {
+  const key = ENV.FIREBASE_API_KEY;
+  if (!key) throw new Error("App not configured. Please contact support.");
+  const res = await fetch(`${IDTOOLKIT_V2}/${path}?key=${key}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
   });
   const data = await res.json();
   if (data.error) throw new Error(friendlyError(data.error.message ?? ""));
@@ -95,8 +117,31 @@ export async function saveSession(token: string, refreshToken: string | undefine
   await storage.saveTokenExpiry(String(Date.now() + (expiresInSec || 3600) * 1000));
 }
 
+export interface SessionResult {
+  token: string;
+  refreshToken: string | undefined;
+  expiresIn: number;
+  user: SkezzodUser;
+}
+
+/** Returned by signIn/signInWithGoogle in place of a SessionResult when the
+ *  Firebase account being signed into has NATIVE multi-factor auth enrolled
+ *  (see lib/opsAuth.ts's enrollment flow — this is the same mechanism Ops
+ *  Center admins use, distinct from this app's own customer-facing 2FA
+ *  below). Identity Toolkit returns this — no idToken yet — instead of an
+ *  `error`, so it has to be checked for explicitly; otherwise `fb.idToken`
+ *  would silently be undefined and get sent as a literal "Bearer undefined"
+ *  to the backend. Caller must follow up with completeMfaSignIn(). */
+export interface NativeMfaRequired {
+  nativeMfaRequired: true;
+  mfaPendingCredential: string;
+  mfaEnrollmentId: string;
+}
+
+export type SignInResult = SessionResult | NativeMfaRequired;
+
 export const authService = {
-  async signUp(name: string, email: string, password: string, plan: string) {
+  async signUp(name: string, email: string, password: string, plan: string): Promise<SessionResult> {
     const fb = await fbRequest("signUp", { email, password });
     const res = await fetch(`${API}/api/v1/auth/register`, {
       method: "POST",
@@ -133,8 +178,16 @@ export const authService = {
     };
   },
 
-  async signIn(email: string, password: string) {
+  async signIn(email: string, password: string): Promise<SignInResult> {
     const fb = await fbRequest("signInWithPassword", { email, password });
+    if (fb.mfaPendingCredential) {
+      const info = (fb.mfaInfo || [])[0];
+      return {
+        nativeMfaRequired: true,
+        mfaPendingCredential: fb.mfaPendingCredential,
+        mfaEnrollmentId: info?.mfaEnrollmentId ?? "",
+      };
+    }
     const user = await authService.getProfile(fb.idToken as string);
     return {
       token: fb.idToken as string,
@@ -153,12 +206,21 @@ export const authService = {
    * `isNewUser`, and only a new one needs our backend /auth/register call
    * (a returning one already has a Firestore profile).
    */
-  async signInWithGoogle(googleIdToken: string) {
+  async signInWithGoogle(googleIdToken: string): Promise<SignInResult> {
     const fb = await fbRequest("signInWithIdp", {
       requestUri: typeof window !== "undefined" ? window.location.origin : ENV.SITE_URL,
       postBody: `id_token=${encodeURIComponent(googleIdToken)}&providerId=google.com`,
       returnIdpCredential: true,
     });
+
+    if (fb.mfaPendingCredential) {
+      const info = (fb.mfaInfo || [])[0];
+      return {
+        nativeMfaRequired: true,
+        mfaPendingCredential: fb.mfaPendingCredential,
+        mfaEnrollmentId: info?.mfaEnrollmentId ?? "",
+      };
+    }
 
     let user: SkezzodUser;
     if (fb.isNewUser) {
@@ -191,6 +253,29 @@ export const authService = {
       token: fb.idToken as string,
       refreshToken: fb.refreshToken as string | undefined,
       expiresIn: Number(fb.expiresIn) || 3600,
+      user,
+    };
+  },
+
+  /** Step 2 after signIn()/signInWithGoogle() returned nativeMfaRequired —
+   *  the 6-digit code from the account's authenticator app. On success,
+   *  fetches the profile and returns a normal SessionResult, same as a
+   *  non-MFA sign-in. */
+  async completeMfaSignIn(
+    mfaPendingCredential: string,
+    mfaEnrollmentId: string,
+    code: string,
+  ): Promise<SessionResult> {
+    const data = await fbRequestV2("mfaSignIn:finalize", {
+      mfaPendingCredential,
+      ...(mfaEnrollmentId ? { mfaEnrollmentId } : {}),
+      totpVerificationInfo: { verificationCode: code.trim() },
+    });
+    const user = await authService.getProfile(data.idToken as string);
+    return {
+      token: data.idToken as string,
+      refreshToken: data.refreshToken as string | undefined,
+      expiresIn: Number(data.expiresIn) || 3600,
       user,
     };
   },

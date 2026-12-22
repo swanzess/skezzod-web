@@ -8,33 +8,42 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { authService, getValidToken, saveSession, SkezzodUser } from "@/lib/auth";
+import { authService, getValidToken, saveSession, SessionResult, SkezzodUser } from "@/lib/auth";
 import { twoFactorService } from "@/lib/twofa";
 import { PlanId } from "@/lib/plans";
 
 /** What a sign-in/sign-up call resolves to: either the session is complete,
- *  or the account has 2FA on and a code is needed before it's complete —
- *  call completeTwoFactor(code) next (the pending session is held in memory
- *  only; nothing is persisted and no API call needs a token until that
- *  succeeds). */
-export type AuthStepResult = { twoFactorRequired: false } | { twoFactorRequired: true };
+ *  the account has this app's own 2FA on and a code is needed (call
+ *  completeTwoFactor(code) next), or — checked first, before any profile
+ *  even exists yet — the Firebase account itself has NATIVE multi-factor
+ *  auth enrolled (the same mechanism Ops Center admins use; call
+ *  completeNativeMfa(code) next). The pending session in either case is
+ *  held in memory only; nothing is persisted and no API call needs a token
+ *  until the right code is verified. */
+export type AuthStepResult =
+  | { twoFactorRequired: false; nativeMfaRequired: false }
+  | { twoFactorRequired: true; nativeMfaRequired: false }
+  | { twoFactorRequired: false; nativeMfaRequired: true };
 
-interface PendingSession {
-  token: string;
-  refreshToken?: string;
-  expiresIn: number;
-  user: SkezzodUser;
+type PendingSession = SessionResult;
+
+interface PendingNativeMfa {
+  mfaPendingCredential: string;
+  mfaEnrollmentId: string;
 }
 
 interface AuthContextValue {
   user: SkezzodUser | null;
   loading: boolean;
   twoFactorPending: boolean;
+  nativeMfaPending: boolean;
   signUp: (name: string, email: string, password: string, plan: PlanId) => Promise<AuthStepResult>;
   signIn: (email: string, password: string) => Promise<AuthStepResult>;
   signInWithGoogle: (googleIdToken: string) => Promise<AuthStepResult>;
   completeTwoFactor: (code: string) => Promise<void>;
   cancelTwoFactor: () => void;
+  completeNativeMfa: (code: string) => Promise<AuthStepResult>;
+  cancelNativeMfa: () => void;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
 }
@@ -45,6 +54,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<SkezzodUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [pending, setPending] = useState<PendingSession | null>(null);
+  const [pendingNativeMfa, setPendingNativeMfa] = useState<PendingNativeMfa | null>(null);
 
   const loadFromSession = useCallback(async (ignore?: { current: boolean }) => {
     try {
@@ -81,14 +91,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
    *  asks for a code first. New signups never have 2FA on yet, but this is
    *  shared so sign-up doesn't need its own copy of the branch. */
   const finishPrimaryAuth = useCallback(
-    (result: { token: string; refreshToken?: string; expiresIn: number; user: SkezzodUser }): AuthStepResult => {
+    (result: SessionResult): AuthStepResult => {
       if (result.user.totpEnabled) {
         setPending(result);
-        return { twoFactorRequired: true };
+        return { twoFactorRequired: true, nativeMfaRequired: false };
       }
       saveSession(result.token, result.refreshToken, result.expiresIn);
       setUser(result.user);
-      return { twoFactorRequired: false };
+      return { twoFactorRequired: false, nativeMfaRequired: false };
     },
     [],
   );
@@ -102,16 +112,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const signIn = useCallback(
-    async (email: string, password: string) => {
+    async (email: string, password: string): Promise<AuthStepResult> => {
       const result = await authService.signIn(email, password);
+      if ("nativeMfaRequired" in result) {
+        setPendingNativeMfa({ mfaPendingCredential: result.mfaPendingCredential, mfaEnrollmentId: result.mfaEnrollmentId });
+        return { twoFactorRequired: false, nativeMfaRequired: true };
+      }
       return finishPrimaryAuth(result);
     },
     [finishPrimaryAuth],
   );
 
   const signInWithGoogle = useCallback(
-    async (googleIdToken: string) => {
+    async (googleIdToken: string): Promise<AuthStepResult> => {
       const result = await authService.signInWithGoogle(googleIdToken);
+      if ("nativeMfaRequired" in result) {
+        setPendingNativeMfa({ mfaPendingCredential: result.mfaPendingCredential, mfaEnrollmentId: result.mfaEnrollmentId });
+        return { twoFactorRequired: false, nativeMfaRequired: true };
+      }
       return finishPrimaryAuth(result);
     },
     [finishPrimaryAuth],
@@ -132,10 +150,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setPending(null);
   }, []);
 
+  /** Step 2 of a native-MFA challenge (see SignInResult in lib/auth.ts).
+   *  Can itself resolve into this app's own 2FA step — a user could have
+   *  both enrolled — so it returns an AuthStepResult just like signIn, and
+   *  the caller follows the same twoFactorRequired branch it already has. */
+  const completeNativeMfa = useCallback(
+    async (code: string): Promise<AuthStepResult> => {
+      if (!pendingNativeMfa) throw new Error("Nothing to verify. Please sign in again.");
+      const result = await authService.completeMfaSignIn(
+        pendingNativeMfa.mfaPendingCredential,
+        pendingNativeMfa.mfaEnrollmentId,
+        code,
+      );
+      setPendingNativeMfa(null);
+      return finishPrimaryAuth(result);
+    },
+    [pendingNativeMfa, finishPrimaryAuth],
+  );
+
+  const cancelNativeMfa = useCallback(() => {
+    setPendingNativeMfa(null);
+  }, []);
+
   const signOut = useCallback(async () => {
     await authService.signOut();
     setUser(null);
     setPending(null);
+    setPendingNativeMfa(null);
   }, []);
 
   return (
@@ -144,11 +185,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         user,
         loading,
         twoFactorPending: pending !== null,
+        nativeMfaPending: pendingNativeMfa !== null,
         signUp,
         signIn,
         signInWithGoogle,
         completeTwoFactor,
         cancelTwoFactor,
+        completeNativeMfa,
+        cancelNativeMfa,
         signOut,
         refreshProfile: loadFromSession,
       }}
