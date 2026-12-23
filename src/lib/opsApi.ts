@@ -62,6 +62,17 @@ export interface OpsSystemHealthOverview {
   rate_limit_paid: number;
 }
 
+export interface OpsVaultEncryptionMigrationResult {
+  users_scanned: number;
+  twofa_seeds_migrated: number;
+  vault_entries_migrated: number;
+  incident_summaries_migrated: number;
+  incident_events_migrated: number;
+  incident_evidence_migrated: number;
+  already_migrated_skipped: number;
+  unreadable_legacy_values: string[];
+}
+
 export interface OpsAccessAdmin {
   uid: string;
   role: string;
@@ -219,6 +230,13 @@ export async function systemHealthOverview(): Promise<OpsSystemHealthOverview> {
 export async function systemHealthAuditLog(): Promise<OpsAuditLogEntry[]> {
   const data = await opsRequest<{ entries: OpsAuditLogEntry[] }>("/api/v1/ops/system-health/audit-log");
   return data.entries;
+}
+
+export async function migrateVaultEncryption(): Promise<OpsVaultEncryptionMigrationResult> {
+  return opsRequest<OpsVaultEncryptionMigrationResult>(
+    "/api/v1/ops/system-health/migrate-vault-encryption",
+    { method: "POST" },
+  );
 }
 
 // ── Workspace 4 — Access & Vendor Management ────────────────────────────────
